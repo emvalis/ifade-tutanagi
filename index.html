@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta name="theme-color" content="#11161f" id="themeColorMeta">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('emv')}catch(e){}
+if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t);
+document.getElementById('themeColorMeta').content=t==='dark'?'#11161f':'#eee7d6'})();
+</script>
+
+<title>Tanık İfade Tutanağı Oluşturucu</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%2311161f' stroke='%23b9924f' stroke-width='5'/%3E%3Ccircle cx='50' cy='50' r='35' fill='none' stroke='%239a3324' stroke-width='5'/%3E%3Cpath d='M50 22 L60 44 L50 36 L40 44 Z' fill='%23b9924f'/%3E%3Ctext x='50' y='71' text-anchor='middle' font-family='monospace' font-size='20' font-weight='700' fill='%23e9e6db'%3EEK-1%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="appleIcon" href="">
+<script>
+(function(){
+  var l=document.querySelector('link[rel=icon]'),im=new Image();
+  im.onload=function(){
+    try{
+      var c=document.createElement('canvas');c.width=c.height=180;
+      c.getContext('2d').drawImage(im,0,0,180,180);
+      var u=c.toDataURL('image/png');
+      document.getElementById('appleIcon').href=u;
+    }catch(e){}
+  };
+  im.src=l.href;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --ink:#1c2b45;
+  --ink-soft:#324263;
+  --parchment:#f7f2e6;
+  --parchment-edge:#ece3cf;
+  --app-bg:#11161f;
+  --panel-bg:#171e29;
+  --panel-bg-2:#1d2635;
+  --panel-bg-3:#151b26;
+  --border-soft:#2b3648;
+  --seal:#9a3324;
+  --seal-bright:#c24a34;
+  --bronze:#b9924f;
+  --bronze-soft:#8a7040;
+  --text-light:#e9e6db;
+  --text-mute:#9aa3b5;
+  --ok:#4f7a5c;
+  --err:#c24a34;
+  --radius:10px;
+  --shadow-soft:0 24px 60px rgba(0,0,0,0.45), 0 4px 14px rgba(0,0,0,0.3);
+}
+html[data-theme="light"]{
+  --app-bg:#eee7d6;
+  --panel-bg:#fffdf8;
+  --panel-bg-2:#f6f1e4;
+  --panel-bg-3:#efe8d6;
+  --border-soft:#ddd2b4;
+  --text-light:#1c2b45;
+  --text-mute:#6a6252;
+  --shadow-soft:0 18px 44px rgba(60,45,20,0.14), 0 3px 10px rgba(60,45,20,0.10);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--app-bg);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(154,51,36,0.10), transparent 45%),
+    radial-gradient(circle at 100% 100%, rgba(185,146,79,0.08), transparent 40%);
+  color:var(--text-light);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  transition:background-color .2s ease, color .2s ease;
+}
+.app{
+  max-width:1500px;
+  margin:0 auto;
+  padding:28px 28px 80px;
+}
+
+/* ---------- HEADER ---------- */
+.app-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  padding-bottom:6px;
+  margin-bottom:26px;
+  border-bottom:1px solid var(--border-soft);
+}
+.app-header .titles{display:flex; flex-direction:column; gap:6px;}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11.5px;
+  letter-spacing:2.5px;
+  color:var(--bronze);
+  text-transform:uppercase;
+}
+.app-header h1{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  font-size:clamp(22px,3vw,32px);
+  margin:0;
+  color:var(--text-light);
+  letter-spacing:0.2px;
+}
+.app-header p.sub{
+  margin:0;
+  color:var(--text-mute);
+  font-size:14px;
+  max-width:520px;
+}
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex:none;
+}
+
+
+
+.theme-toggle{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  background:var(--panel-bg-2);
+  border:1px solid var(--border-soft);
+  color:var(--text-mute);
+  border-radius:22px;
+  padding:8px 15px 8px 11px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.4px;
+  cursor:pointer;
+  box-shadow:0 1px 3px rgba(0,0,0,0.15);
+  transition:border-color .15s ease, color .15s ease, transform .12s ease, box-shadow .15s ease, background .15s ease;
+}
+.theme-toggle:hover{
+  border-color:var(--bronze-soft);
+  color:var(--text-light);
+  transform:translateY(-1px);
+  box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+.theme-toggle:active{transform:translateY(0);}
+.theme-toggle svg{
+  width:22px;height:22px;
+  flex:none;
+  padding:4px;
+  border-radius:50%;
+  background:rgba(185,146,79,0.12);
+  color:var(--bronze);
+  transition:background .15s ease, color .15s ease;
+}
+.theme-toggle:hover svg{background:rgba(185,146,79,0.22);}
+
+
+
+.seal-badge{
+  flex:none;
+  width:64px;height:64px;
+  position:relative;
+}
+.seal-badge svg{width:100%;height:100%;display:block;}
+
+/* ---------- LAYOUT ---------- */
+.layout{
+  display:grid;
+  grid-template-columns:minmax(360px,440px) 1fr;
+  gap:26px;
+  align-items:start;
+}
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr;}
+}
+
+/* ---------- FORM PANEL ---------- */
+.form-panel{
+  background:var(--panel-bg);
+  border:1px solid var(--border-soft);
+  border-radius:var(--radius);
+  padding:6px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.section{
+  padding:20px 20px 22px;
+  border-bottom:1px solid var(--border-soft);
+}
+.section:last-of-type{border-bottom:none;}
+.section-head{
+  display:flex;
+  align-items:baseline;
+  gap:9px;
+  margin-bottom:6px;
+}
+.section-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  color:var(--seal-bright);
+  border:1px solid var(--seal);
+  border-radius:4px;
+  padding:1px 6px;
+}
+.section-head h2{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  font-size:16.5px;
+  margin:0;
+  color:var(--text-light);
+}
+.section-note{
+  font-size:12px;
+  color:var(--text-mute);
+  margin:0 0 14px;
+  line-height:1.5;
+}
+
+/* ---------- Subsection grouping ---------- */
+.subsection{
+  background:var(--panel-bg-3);
+  border:1px solid var(--border-soft);
+  border-radius:9px;
+  padding:14px 14px 6px;
+  margin-bottom:12px;
+}
+.subsection:last-child{margin-bottom:0;}
+.subsection-label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:1.3px;
+  text-transform:uppercase;
+  color:var(--bronze);
+  margin-bottom:12px;
+}
+.subsection-label::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--border-soft);
+}
+
+.field-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:12px;
+}
+.field-row.single{grid-template-columns:1fr;}
+.field{display:flex; flex-direction:column; gap:6px;}
+.field label{
+  font-size:12px;
+  font-weight:600;
+  color:var(--text-mute);
+  letter-spacing:0.3px;
+}
+.field label .req{color:var(--seal-bright);}
+.field input, .field select, .field textarea{
+  background:var(--panel-bg-2);
+  border:1px solid var(--border-soft);
+  color:var(--text-light);
+  border-radius:7px;
+  padding:9px 11px;
+  font-family:'Inter',sans-serif;
+  font-size:13.5px;
+  outline:none;
+  transition:border-color .15s ease, background .15s ease;
+  width:100%;
+}
+.field input.mono, .field .mono{font-family:'IBM Plex Mono',monospace;}
+.field input:focus, .field select:focus, .field textarea:focus{
+  border-color:var(--bronze);
+}
+
+.field input.tc-valid{
+  border-color: var(--ok);
+  border-width:2px;
+  background: rgba(79,122,92,0.10);
+}
+.field input.tc-invalid{
+  border-color: var(--err);
+  border-width:2px;
+  background: rgba(194,74,52,0.10);
+}
+.tc-status{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  font-weight:700;
+  padding:1px 7px;
+  border-radius:10px;
+  letter-spacing:0.3px;
+}
+.tc-status.valid{ color:var(--ok); background:rgba(79,122,92,0.18); }
+.tc-status.invalid{ color:var(--err); background:rgba(194,74,52,0.18); }
+
+
+
+
+.field textarea{resize:vertical; min-height:90px; line-height:1.5;}
+.hint{font-size:11.5px; color:var(--text-mute); margin-top:2px;}
+.check-row{
+  display:flex; align-items:center; gap:8px;
+  font-size:12.5px; color:var(--text-mute);
+  margin:2px 0 10px;
+  cursor:pointer;
+  user-select:none;
+}
+.check-row input{accent-color:var(--bronze); width:14px;height:14px;}
+
+/* ---------- DOWNLOAD BAR ---------- */
+.download-bar{
+  position:sticky;
+  bottom:0;
+  background:linear-gradient(180deg, transparent, var(--panel-bg) 30%);
+  padding:16px 20px 14px;
+  margin-top:-6px;
+}
+.download-btn{
+  width:100%;
+  background:var(--seal);
+  background-image:linear-gradient(135deg, var(--seal-bright), var(--seal));
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  padding:14px 18px;
+  font-family:'Inter',sans-serif;
+  font-weight:700;
+  font-size:14.5px;
+  letter-spacing:0.3px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  box-shadow:0 8px 20px rgba(154,51,36,0.35);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.download-btn:hover{transform:translateY(-1px); box-shadow:0 10px 24px rgba(154,51,36,0.45);}
+.download-btn:active{transform:translateY(0);}
+.download-btn:disabled{opacity:0.7; cursor:default; transform:none;}
+.download-note{
+  text-align:center;
+  font-size:11.5px;
+  color:var(--text-mute);
+  margin-top:9px;
+}
+.status-msg{
+  text-align:center;
+  font-size:12px;
+  margin-top:8px;
+  min-height:16px;
+  color:var(--ok);
+}
+
+/* ---------- PREVIEW PANEL ---------- */
+.preview-wrap{
+  position:sticky;
+  top:24px;
+}
+.preview-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+  padding:0 2px;
+}
+.preview-toolbar .lbl{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:1.5px;
+  color:var(--text-mute);
+  text-transform:uppercase;
+}
+.preview-toolbar .fmt{
+  font-size:11px;
+  color:var(--bronze);
+  border:1px solid var(--bronze-soft);
+  padding:3px 9px;
+  border-radius:20px;
+  font-family:'IBM Plex Mono',monospace;
+}
+.preview-scale{
+  width:100%;
+  max-height:calc(100vh - 140px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:flex;
+  justify-content:center;
+}
+.page-shell{
+  background:var(--parchment);
+  border:1px solid var(--parchment-edge);
+  border-radius:3px;
+  box-shadow:var(--shadow-soft);
+  width:210mm;
+  min-width:210mm;
+  min-height:297mm;
+  flex:none;
+  padding:38px 44px 30px;
+  color:#111;
+  font-family:'Times New Roman', Times, serif;
+  transform-origin:top center;
+}
+.doc-header{
+  display:flex;
+  justify-content:flex-end;
+  font-size:12px;
+  margin-bottom:4px;
+}
+.doc-title{
+  text-align:center;
+  font-weight:700;
+  font-size:14px;
+  letter-spacing:0.5px;
+  margin-bottom:10px;
+  border-bottom:1px solid #999;
+  padding-bottom:8px;
+}
+table.doc-table{
+  width:100%;
+  border-collapse:collapse;
+  border:2px solid #111;
+  font-size:12.5px;
+}
+table.doc-table td{
+  border:1px solid #333;
+  padding:5px 8px;
+  vertical-align:middle;
+}
+table.doc-table td.lbl-cell{font-weight:700; width:19%;}
+table.doc-table td.val-cell{width:31%;}
+table.doc-table td.body-cell{
+  padding:14px 12px 26px;
+  text-align:justify;
+  line-height:1.55;
+}
+.stmt-block p{margin:0 0 10px;}
+.legal-fixed{margin:14px 0 4px;}
+.sign-table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:26px;
+  font-weight:700;
+  table-layout:fixed;
+}
+.sign-table td{
+  border:none;
+  text-align:center;
+  padding:2px 6px;
+  vertical-align:bottom;
+}
+.sign-table .sign-gap td{padding:16px 6px 6px; border-bottom:1px solid #444;}
+.sign-table .sign-title td{font-weight:400; font-size:11.5px; padding-top:3px;}
+.doc-footer{
+  margin-top:16px;
+  font-size:10px;
+  color:#444;
+  border-top:1px solid #999;
+  padding-top:6px;
+}
+.placeholder-text{color:#a08e6a; font-style:italic;}
+
+/* ---------- Fixed-value note ---------- */
+.fixed-note{
+  display:flex; align-items:center; gap:8px;
+  background:var(--panel-bg-2);
+  border:1px solid var(--border-soft);
+  border-radius:7px;
+  padding:9px 11px;
+  font-size:13px;
+  color:var(--text-light);
+}
+.fixed-note .tag{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  color:var(--seal-bright);
+  border:1px solid var(--seal);
+  border-radius:4px;
+  padding:1px 6px;
+  letter-spacing:0.5px;
+}
+
+/* ---------- Parcel chip input ---------- */
+.parcel-input-row{
+  display:grid;
+  grid-template-columns:1fr 0.7fr 0.7fr auto;
+  gap:8px;
+  margin-bottom:10px;
+}
+.parcel-input-row input{
+  background:var(--panel-bg-2);
+  border:1px solid var(--border-soft);
+  color:var(--text-light);
+  border-radius:7px;
+  padding:9px 10px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;
+  outline:none;
+  width:100%;
+}
+.parcel-input-row input:focus{border-color:var(--bronze);}
+.parcel-add-btn{
+  background:var(--bronze-soft);
+  color:#fff;
+  border:none;
+  border-radius:7px;
+  padding:0 16px;
+  font-weight:700;
+  font-size:13px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.parcel-add-btn:hover{background:var(--bronze);}
+.chip-list{
+  display:flex; flex-wrap:wrap; gap:7px;
+  margin-bottom:6px;
+  min-height:8px;
+}
+.chip{
+  display:flex; align-items:center; gap:7px;
+  background:rgba(185,146,79,0.14);
+  border:1px solid var(--bronze-soft);
+  color:var(--text-light);
+  border-radius:20px;
+  padding:5px 8px 5px 12px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+}
+.chip button{
+  background:none; border:none; color:var(--seal-bright);
+  cursor:pointer; font-size:15px; line-height:1;
+  padding:0 4px;
+}
+.chip-empty{
+  font-size:12px; color:var(--text-mute); font-style:italic;
+  padding:4px 0;
+}
+
+/* ---------- Toggle cards ---------- */
+.toggle-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:16px;
+}
+.toggle-card{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  background:var(--panel-bg-2);
+  border:1px solid var(--border-soft);
+  border-radius:8px;
+  padding:10px 11px;
+  cursor:pointer;
+  font-size:12.5px;
+  line-height:1.4;
+  color:var(--text-mute);
+  transition:all .12s ease;
+  user-select:none;
+}
+.toggle-card:hover{border-color:var(--bronze-soft);}
+.toggle-card .mark{
+  flex:none;
+  width:16px;height:16px;
+  border-radius:4px;
+  border:1.5px solid var(--bronze-soft);
+  display:flex; align-items:center; justify-content:center;
+  margin-top:1px;
+}
+.toggle-card.radio-style .mark{border-radius:50%;}
+.toggle-card .mark svg{width:10px;height:10px; opacity:0; transition:opacity .1s ease;}
+.toggle-card.selected{
+  border-color:var(--seal-bright);
+  background:rgba(154,51,36,0.14);
+  color:var(--text-light);
+}
+.toggle-card.selected .mark{
+  background:var(--seal-bright);
+  border-color:var(--seal-bright);
+}
+.toggle-card.selected .mark svg{opacity:1;}
+.toggle-card .card-title{font-weight:600; color:var(--text-light); display:block; margin-bottom:2px;}
+.field-label{
+  font-size:12px;
+  font-weight:600;
+  color:var(--text-mute);
+  letter-spacing:0.3px;
+  display:block;
+  margin-bottom:8px;
+}
+
+
+.modal-overlay{
+  display:none;
+  position:fixed; inset:0;
+  background:rgba(10,13,20,0.65);
+  align-items:center; justify-content:center;
+  z-index:999;
+  padding:20px;
+}
+.modal-overlay.open{display:flex;}
+.modal-box{
+  background:var(--panel-bg);
+  border:1px solid var(--border-soft);
+  border-radius:14px;
+  padding:28px 26px 22px;
+  max-width:360px;
+  width:100%;
+  text-align:center;
+  box-shadow:var(--shadow-soft);
+}
+.modal-icon{
+  width:46px;height:46px;
+  margin:0 auto 14px;
+  border-radius:50%;
+  background:rgba(154,51,36,0.14);
+  color:var(--seal-bright);
+  display:flex; align-items:center; justify-content:center;
+}
+.modal-icon svg{width:24px;height:24px;}
+.modal-box h3{
+  font-family:'Fraunces',serif;
+  font-size:17px;
+  margin:0 0 8px;
+  color:var(--text-light);
+}
+.modal-box p{
+  font-size:13px;
+  color:var(--text-mute);
+  line-height:1.5;
+  margin:0 0 20px;
+}
+.modal-actions{display:flex; gap:10px;}
+.modal-btn{
+  flex:1;
+  border:none;
+  border-radius:8px;
+  padding:11px 14px;
+  font-weight:700;
+  font-size:13px;
+  cursor:pointer;
+}
+.modal-btn.ghost{
+  background:var(--panel-bg-2);
+  border:1px solid var(--border-soft);
+  color:var(--text-light);
+}
+.modal-btn.ghost:hover{border-color:var(--bronze-soft);}
+.modal-btn.danger{
+  background:var(--seal);
+  background-image:linear-gradient(135deg, var(--seal-bright), var(--seal));
+  color:#fff;
+}
+.modal-btn.danger:hover{filter:brightness(1.08);}
+
+
+
+.parcel-input-row input.err{border-color:var(--err);background:rgba(194,74,52,0.12);}
+@media (max-width:560px){
+  .app{padding:18px 14px 60px;}
+  .app-header{flex-direction:column;align-items:flex-start;}
+  .header-right{flex-wrap:wrap;}
+  .parcel-input-row{grid-template-columns:1fr 1fr;}
+  .parcel-add-btn{grid-column:1/-1;padding:10px;}
+  .toggle-grid{grid-template-columns:1fr;}
+  .field-row{grid-template-columns:1fr;}
+}
+
+/* ---------- Reset grubu / Tanık sekmeleri / Uyarı / 2 sayfa önizleme ---------- */
+.reset-group{display:flex;border:1px solid var(--border-soft);border-radius:22px;overflow:hidden;background:var(--panel-bg-2);}
+.rg-btn{display:flex;align-items:center;gap:7px;border:none;background:transparent;padding:8px 15px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.4px;cursor:pointer;transition:background .15s,color .15s;}
+.rg-btn svg{width:15px;height:15px;}
+.rg-btn.soft{color:var(--bronze);}
+.rg-btn.soft:hover{background:rgba(185,146,79,.16);color:var(--text-light);}
+.rg-btn.hard{color:var(--seal-bright);border-left:1px solid var(--border-soft);}
+.rg-btn.hard:hover{background:var(--seal);color:#fff;}
+.witness-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.wtab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--panel-bg-2);border:1px solid var(--border-soft);border-radius:8px;padding:9px 12px;cursor:pointer;color:var(--text-mute);font-family:'Inter',sans-serif;text-align:left;min-width:0;transition:all .12s ease;}
+.wtab b{font-size:12.5px;color:var(--text-light);}
+.wtab span{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.wtab:hover{border-color:var(--bronze-soft);}
+.wtab.active{border-color:var(--seal-bright);background:rgba(154,51,36,.14);}
+.story-warn{display:none;margin:-6px 0 16px;padding:9px 11px;font-size:12px;line-height:1.45;color:var(--seal-bright);background:rgba(194,74,52,.10);border:1px solid var(--seal);border-radius:7px;}
+.pages{display:flex;flex-direction:column;gap:22px;width:210mm;min-width:210mm;flex:none;transform-origin:top center;}
+.page-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--bronze);margin-bottom:8px;}
+/* Tema anahtarı (404.html ile aynı: kayan topuz + dairesel geçiş) */
+.tog{width:50px;height:28px;background:var(--panel-bg-2);border:1px solid var(--border-soft);border-radius:100px;cursor:pointer;display:flex;align-items:center;padding:4px;flex-shrink:0;touch-action:manipulation}
+.knob{width:18px;height:18px;border-radius:50%;background:var(--bronze);display:flex;align-items:center;justify-content:center;font-size:9px;transition:transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+[data-theme="dark"] .knob{transform:translateX(22px)}
+.knob.spin{animation:kspin .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes kspin{from{rotate:-200deg;scale:.3}to{rotate:0deg;scale:1}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
+.theme-vt *,.theme-vt *::before,.theme-vt *::after{transition:none!important}
+
+/* ===== MOBİL UYUM + DÜZELTMELER ===== */
+html{-webkit-text-size-adjust:100%;}
+html[data-theme="dark"]{color-scheme:dark;}
+html[data-theme="light"]{color-scheme:light;}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden;}
+.layout{grid-template-columns:minmax(360px,440px) minmax(0,1fr);}
+.layout>*{min-width:0;}
+.field input,.field select,.field textarea,.parcel-input-row input{min-width:0;max-width:100%;}
+.field input[type="date"],.field input[type="time"]{min-height:40px;-webkit-appearance:none;appearance:none;}
+.preview-scale{justify-content:flex-start;}
+.pages{transform-origin:top left;margin-left:auto;margin-right:auto;}
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr);}
+  .preview-wrap{position:static;}
+  .preview-scale{max-height:none;overflow:hidden;}
+}
+@media (max-width:560px){
+  .app{padding:14px max(12px,env(safe-area-inset-right)) 60px max(12px,env(safe-area-inset-left));}
+  .app-header{gap:14px;}
+  .header-right{width:100%;justify-content:space-between;}
+  .seal-badge{width:48px;height:48px;}
+  .section{padding:16px 12px 18px;}
+  .subsection{padding:12px 10px 4px;}
+  .field input,.field select,.field textarea,.parcel-input-row input{font-size:16px;padding:11px;}
+  .parcel-input-row input:first-child{grid-column:1/-1;}
+  .parcel-add-btn{min-height:44px;}
+  .chip button{padding:4px 8px;font-size:18px;}
+  .rg-btn{padding:10px 12px;}
+  .wtab{padding:10px;}
+  .download-bar{padding:14px 12px calc(12px + env(safe-area-inset-bottom));}
+  .modal-btn{min-height:44px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div class="titles">
+      <span class="eyebrow" >Emvalis  •  Tutanak Sihirbazı</span>
+      <h1 >Tanık İfade Tutanağı </h1>
+      <p class="sub">Bilgileri girip sağ tarafta anlık önizleyin; hazır olduğunda Word belgesini indirin</p>
+    </div>
+
+
+
+
+
+    <div class="header-right">
+
+      <div class="reset-group">
+        <button class="rg-btn soft" id="f_partialResetBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Sıfırla
+        </button>
+        <button class="rg-btn hard" id="f_resetBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>Reset
+        </button>
+      </div>
+      
+
+      <div class="tog" id="tog" role="switch" aria-label="Tema değiştir" tabindex="0"><div class="knob" id="knob">🌙</div></div>
+      <div class="seal-badge" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#b9924f" stroke-width="1.4" stroke-dasharray="2 4"/>
+          <circle cx="50" cy="50" r="36" fill="none" stroke="#9a3324" stroke-width="1.6"/>
+          <path d="M50 30 L58 46 L50 40 L42 46 Z" fill="#b9924f"/>
+          <text x="50" y="63" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#e9e6db" letter-spacing="1">EK-1</text>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- FORM PANEL -->
+    <div class="form-panel">
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">01</span><h2>Başvuru Bilgileri</h2></div>
+    <p class="section-note">Başvurunun idari kayıt bilgileri ve ifadenin alındığı yer/zaman.</p>
+    <div class="field-row">
+      <div class="field">
+        <label>Başvuru No <span class="req">*</span></label>
+        <input type="text" id="f_basvuruNo" class="mono" placeholder="Örn. 7238">
+      </div>
+      <div class="field">
+        <label>Başvuru Tarihi <span class="req">*</span></label>
+        <input type="date" id="f_basvuruTarihi">
+      </div>
+    </div>
+    <div class="field-row single">
+      <div class="field">
+        <label>İfade Alınan Yer <span class="req">*</span></label>
+        <input type="text" id="f_ifadeAlinanYer" placeholder="Örn. Nurdağı Kaymakamlığı, Tapu Müdürlüğü">
+      </div>
+    </div>
+
+
+
+    <div class="field-row" id="f_ifadeZamanAutoWrap">
+          <div class="field">
+            <label>İfade Tarihi <span class="req">*</span></label>
+            <input type="date" id="f_ifadeTarihi">
+          </div>
+          <div class="field">
+            <label>İfade Saati <span class="req">*</span></label>
+            <input type="time" id="f_ifadeSaati">
+          </div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="f_manualIfadeZaman"> Tarih/saat elle (kalemle) doldurulacak</label>
+        <div class="field-row single" id="f_ifadeZamanManualNote" style="display:none;">
+          <div class="fixed-note"><span class="tag">KALEMLE</span> Belgede İfade Tarihi ve Saati boş bırakılıp elle doldurulacak</div>
+        </div>
+      </div>
+
+
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">02</span><h2>Tanık Bilgileri</h2></div>
+    <p class="section-note">İfadeyi veren <strong>tanıkların</strong> kimlik ve kendi taşınmaz bilgileri. 2. tanık isteğe bağlıdır; boş bırakılırsa tek belge oluşturulur.</p>
+    <div class="witness-tabs">
+      <button type="button" class="wtab active" data-w="0"><b>1. Tanık</b><span id="f_wtabName0">Henüz girilmedi</span></button>
+      <button type="button" class="wtab" data-w="1"><b>2. Tanık</b><span id="f_wtabName1">İsteğe bağlı</span></button>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-label">Kimlik Bilgileri</div>
+      <div class="field-row single">
+        <div class="field">
+          <label>Adı Soyadı <span class="req">*</span></label>
+          <input type="text" id="f_adSoyad" placeholder="Örn. Ali YILMAZ">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>T.C. <span class="req">*</span> <span class="tc-status" id="f_tcKimlikNoStatus"></span></label>
+          <input type="text" id="f_tcKimlikNo" class="mono" maxlength="11" inputmode="numeric" placeholder="Kimlik No">
+        </div>
+        <div class="field">
+          <label>Kimlik Seri No</label>
+          <input type="text" id="f_kimlikSeriNo" class="mono" placeholder="Örn. A03C83049">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Adresi</label>
+          <input type="text" id="f_adres" placeholder="Mahalle, cadde/sokak, no">
+        </div>
+        <div class="field">
+          <label>Telefonu</label>
+          <input type="text" id="f_telefon" class="mono" inputmode="tel" autocomplete="off" placeholder="05xx xxx xx xx">
+        </div>
+      </div>
+    </div>
+
+    
+
+
+    <div class="subsection">
+      <div class="subsection-label">Sahip Olduğu Taşınmaz</div>
+      <p class="hint" style="margin:-2px 0 10px;">Tanığın, hak sahipliğine tanıklık ederken kendi malikliğini dayandırdığı taşınmaz(lar). Farklı mahallelerden birden fazla parsel ekleyebilirsiniz.</p>
+      <div class="field-row single">
+        <div class="field">
+          <label>Mahalle + Ada/Parsel <span class="req">*</span></label>
+        </div>
+      </div>
+      <div class="parcel-input-row">
+        <input type="text" id="f_sahitMahalle" placeholder="Mahalle Adı">
+        <input type="text" id="f_sahitAda" class="mono" placeholder="Ada No">
+        <input type="text" id="f_sahitParsel" class="mono" placeholder="Parsel No">
+        <button type="button" class="parcel-add-btn" id="f_sahitParcelAdd">+ Ekle</button>
+      </div>
+      <div class="chip-list" id="f_sahitParcelList"><span class="chip-empty">Henüz parsel eklenmedi</span></div>
+    </div>
+
+
+
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">03</span><h2>Mal Sahibi (Malik) Bilgileri</h2></div>
+    <p class="section-note">Tanığın hak sahipliğine tanıklık ettiği <strong>malikin</strong> kimlik ve taşınmaz bilgileri; bunlardan beyanın açılış cümlesi otomatik oluşturulur.</p>
+
+    <div class="subsection">
+      <div class="subsection-label">Kimlik Bilgileri</div>
+      <div class="field-row single">
+        <div class="field">
+          <label>Adı Soyadı <span class="req">*</span></label>
+          <input type="text" id="f_malikAd" placeholder="Örn. 1970 doğumlu, Sait ile Hürü oğlu Ali GÜR">
+          <div class="hint">Gerekirse doğum tarihi, baba/anne adı veya lakabı da bu alana birlikte yazabilirsiniz.</div>
+        </div>
+      </div>
+      <div class="field-row single">
+        <div class="field">
+          <label>T.C. <span class="req">*</span> <span class="tc-status" id="f_malikTcStatus"></span></label>
+          <input type="text" id="f_malikTc" class="mono" maxlength="11" inputmode="numeric" placeholder="Kimlik No">
+        </div>
+      </div>
+    </div>
+
+    
+
+
+    <div class="subsection">
+      <div class="subsection-label">Taşınmaz Bilgileri</div>
+      <label class="check-row"><input type="checkbox" id="f_syncMalikMahalle" checked> Malikin parseli de aynı mahalledeyse işaretleyin</label>
+      <p class="hint" id="f_syncMalikMahalleHint" style="margin:-4px 0 10px; display:none;">Tanıkların parselleri birden fazla farklı mahalleden olduğu için bu seçenek devre dışı bırakıldı. Malik mahallesini kendiniz girin.</p>
+      <div class="field-row single">
+        <div class="field">
+          <label>Mahalle + Ada/Parsel <span class="req">*</span></label>
+        </div>
+      </div>
+      <div class="parcel-input-row">
+        <input type="text" id="f_malikMahalle" placeholder="Mahalle Adı">
+        <input type="text" id="f_malikAda" class="mono" placeholder="Ada No">
+        <input type="text" id="f_malikParsel" class="mono" placeholder="Parsel No">
+        <button type="button" class="parcel-add-btn" id="f_malikParcelAdd">+ Ekle</button>
+      </div>
+      <div class="chip-list" id="f_malikParcelList"><span class="chip-empty">Henüz parsel eklenmedi</span></div>
+    </div>
+
+
+
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">04</span><h2>Beyan İçeriği — Hikaye Oluşturucu</h2></div>
+    <p class="section-note">Metni yazmanıza gerek yok: aşağıdaki kartlara tıklayarak beyanın hikâye kısmını oluşturun. Seçimleriniz, akıcı ve resmî üsluplu bir paragraf hâlinde otomatik olarak birleştirilir.</p>
+
+
+
+
+    <span class="field-label">Malikin Durumu</span>
+    <div class="toggle-grid" id="f_durumGrid"></div>
+
+
+    <span class="field-label">Taşınmazın Kullanım Şekli</span>
+    <div class="toggle-grid" id="f_kullanimGrid"></div>
+    <div class="story-warn" id="f_storyWarn"></div>
+
+
+    <span class="field-label">Ek Beyanlar <span class="hint" style="display:inline;">(birden fazla seçilebilir)</span></span>
+    <div class="toggle-grid" id="f_ekGrid"></div>
+
+    <div class="field-row single">
+      <div class="field">
+        <label>İsteğe Bağlı Ek Cümle</label>
+        <textarea id="f_ekCumle" placeholder="Gerekirse beyana eklemek istediğiniz ek bir cümle yazabilirsiniz (opsiyonel)."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">05</span><h2>İmza Bilgileri</h2></div>
+    <p class="section-note">Tutanağın altında yer alacak imza sahiplerinin bilgileri.</p>
+    <div class="field-row">
+      <div class="field">
+        <label>İfadeyi Alan 1 – Adı</label>
+        <input type="text" id="f_alan1Adi" placeholder="Örn. Yunus TUNCER">
+      </div>
+      <div class="field">
+        <label>İfadeyi Alan 1 – Unvanı</label>
+        <input type="text" id="f_alan1Unvani" placeholder="Örn. Söz. Tekniker">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>İfadeyi Alan 2 – Adı</label>
+        <input type="text" id="f_alan2Adi" placeholder="Örn. Müzeyyen YÜCE">
+      </div>
+      <div class="field">
+        <label>İfadeyi Alan 2 – Unvanı</label>
+        <input type="text" id="f_alan2Unvani" placeholder="Örn. Tapu Müdürü">
+      </div>
+    </div>
+  </div>
+
+  <div class="download-bar">
+    <button class="download-btn" id="f_downloadBtn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+      Word Belgelerini İndir (.docx)
+    </button>
+    <!-- <div class="download-note">Orijinal EK-1 şablonuyla birebir aynı biçimde indirilir</div> -->
+    <div class="status-msg" id="f_statusMsg"></div>
+  </div>
+
+</div>
+
+
+    <!-- PREVIEW PANEL -->
+    <div class="preview-wrap">
+  <div class="preview-toolbar">
+    <span class="lbl">Canlı Önizleme</span>
+    <span class="fmt">A4 · EK-1</span>
+  </div>
+  <div class="preview-scale" id="f_previewScale">
+  <div class="pages" id="f_pages"></div>
+  </div>
+</div>
+
+  </div>
+</div>
+
+
+
+
+
+
+<div class="modal-overlay" id="f_resetModal">
+    <div class="modal-box">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </div>
+      <h3>Reset: her şey silinsin mi?</h3>
+      <p>Girdiğiniz tüm bilgiler, parseller ve seçimler kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn ghost" id="f_resetCancel">Vazgeç</button>
+        <button type="button" class="modal-btn danger" id="f_resetConfirm">Evet, Reset</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="modal-overlay" id="f_partialResetModal">
+      <div class="modal-box">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </div>
+        <h3>Yeni tutanak için sıfırlansın mı?</h3>
+        <p>Başvuru, tanık ve malik bilgileri temizlenecek. İfade Alınan Yer, Beyan İçeriği ve İmza Bilgileri korunacak.</p>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn ghost" id="f_partialResetCancel">Vazgeç</button>
+          <button type="button" class="modal-btn danger" id="f_partialResetConfirm">Evet, Sıfırla</button>
+        </div>
+      </div>
+    </div>
+
+
+<script>
+/* ---------------------------------------------------------
+   Tanık İfade Tutanağı Oluşturucu
+   - Canlı önizleme (A4 boyutunda)
+   - Tık tabanlı "hikaye oluşturucu" ile beyan metni üretimi
+   - JSZip ile base64 gömülü .docx şablonunun placeholder'larını
+     doldurup indirme
+   - Koyu / açık tema
+--------------------------------------------------------- */
+
+const $ = (id) => document.getElementById(id);
+
+
+
+const STORAGE_KEY = 'tanikIfadeFormData_v2';
+const TEXT_FIELD_IDS = [
+  'f_basvuruNo','f_basvuruTarihi','f_ifadeAlinanYer','f_ifadeTarihi','f_ifadeSaati',
+  'f_alan1Adi','f_alan1Unvani','f_alan2Adi','f_alan2Unvani',
+  'f_malikMahalle','f_malikAd','f_malikTc','f_ekCumle'
+];
+const CHECK_FIELD_IDS = ['f_syncMalikMahalle','f_manualIfadeZaman'];
+
+/* ---------------- Theme (404.html ile ortak: 'emv' anahtarı) ---------------- */
+const THEME_KEY = 'emv';
+const THEME_META = { dark:'#11161f', light:'#eee7d6' };
+const knob = $('knob'), tog = $('tog'), metaTheme = $('themeColorMeta');
+const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function setTheme(t, save){
+  document.documentElement.setAttribute('data-theme', t);
+  knob.textContent = t === 'dark' ? '🌙' : '☀️';
+  tog.setAttribute('aria-checked', String(t === 'dark'));
+  metaTheme.content = THEME_META[t];
+  if(save){ try{ localStorage.setItem(THEME_KEY, t); }catch(e){} }
+}
+setTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+
+function toggleTheme(){
+  const root = document.documentElement;
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  const tg = tog.getBoundingClientRect();
+  const x = tg.left + tg.width/2, y = tg.top + tg.height/2;
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const apply = () => { setTheme(next, true); knob.classList.remove('spin'); void knob.offsetWidth; knob.classList.add('spin'); };
+  if(!document.startViewTransition || reduceMotion){ apply(); return; }
+  root.classList.add('theme-vt');
+  const vt = document.startViewTransition(apply);
+  vt.ready.then(() => root.animate(
+    { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+    { duration: 700, easing: 'cubic-bezier(.65,0,.25,1)', pseudoElement: '::view-transition-new(root)' }
+  )).catch(() => {});
+  vt.finished.finally(() => root.classList.remove('theme-vt'));
+}
+tog.onclick = toggleTheme;
+tog.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleTheme(); } };
+
+/* Başka sekmede/sayfada tema değişirse bu sayfa da anında uysun */
+window.addEventListener('storage', e => {
+  if(e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) setTheme(e.newValue);
+});
+
+/* ---------------- Preview auto-scale (keeps exact A4 proportions) ---------------- */
+function fitPreviewScale(){
+  const wrap = $('f_previewScale'), pages = $('f_pages');
+  if(!wrap || !pages) return;
+  pages.style.transform = 'none'; pages.style.marginBottom = '0';
+  const scale = Math.min(1, wrap.clientWidth / pages.offsetWidth);
+  pages.style.transform = `scale(${scale})`;
+  pages.style.marginBottom = (-(pages.offsetHeight * (1 - scale))) + 'px';
+}
+window.addEventListener('resize', fitPreviewScale);
+
+function todayISO(){
+  const d = new Date();
+  const pad = (n)=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function isoToSlash(iso){
+  if(!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+function isoToDot(iso){
+  if(!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+function escapeHtml(str){
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escapeXml(str){
+  str = (str||'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+  return str
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&apos;');
+}
+
+
+
+function isValidTCKimlik(tc){
+  if(!/^[1-9][0-9]{10}$/.test(tc)) return false;
+  const digits = tc.split('').map(Number);
+  const oddSum = digits[0]+digits[2]+digits[4]+digits[6]+digits[8];
+  const evenSum = digits[1]+digits[3]+digits[5]+digits[7];
+  const d10 = ((((oddSum*7) - evenSum) % 10) + 10) % 10;
+  if(d10 !== digits[9]) return false;
+  const sumFirst10 = digits.slice(0,10).reduce((a,b)=>a+b,0);
+  const d11 = sumFirst10 % 10;
+  return d11 === digits[10];
+}
+
+function applyTcValidationStyle(inputEl, statusEl){
+  const val = inputEl.value.trim();
+  inputEl.classList.remove('tc-valid','tc-invalid');
+  if(statusEl){ statusEl.classList.remove('valid','invalid'); statusEl.textContent = ''; }
+  if(val.length === 0) return;
+  if(isValidTCKimlik(val)){
+    inputEl.classList.add('tc-valid');
+    if(statusEl){ statusEl.classList.add('valid'); statusEl.textContent = '✓ Geçerli'; }
+  } else {
+    inputEl.classList.add('tc-invalid');
+    if(statusEl){ statusEl.classList.add('invalid'); statusEl.textContent = '✕ Geçersiz'; }
+  }
+}
+
+
+
+
+const TC_FIELD_MAP = {
+  f_tcKimlikNo: 'f_tcKimlikNoStatus',
+  f_malikTc: 'f_malikTcStatus'
+};
+Object.keys(TC_FIELD_MAP).forEach(id => {
+  $(id).addEventListener('input', () => {
+    const c = $(id).value.replace(/\D/g,'');
+    if(c !== $(id).value) $(id).value = c;
+  });
+});
+
+const MANUAL_DATE_PLACEHOLDER = `..... / ..... / ${new Date().getFullYear()}`;
+const MANUAL_TIME_PLACEHOLDER = '..... : .....';
+
+$('f_manualIfadeZaman').addEventListener('change', () => {
+  const manual = $('f_manualIfadeZaman').checked;
+  $('f_ifadeZamanAutoWrap').style.display = manual ? 'none' : '';
+  $('f_ifadeZamanManualNote').style.display = manual ? '' : 'none';
+  renderPreview();
+});
+
+/* ---------------- Default dates ---------------- */
+$('f_basvuruTarihi').value = todayISO();
+$('f_ifadeTarihi').value = todayISO();
+
+
+
+/* ---------------- Sync toggles ---------------- */
+
+$('f_syncMalikMahalle').addEventListener('change', () => {
+  updateMalikSyncAvailability();
+  renderPreview();
+});
+
+/* ---------------- Parcel chip management ---------------- */
+/* ---------------- Parcel chip management (mahalle destekli) ---------------- */
+const W = [{vals:{}, parcels:[]}, {vals:{}, parcels:[]}];   // 1. ve 2. tanık
+let curW = 0;
+let sahitParcels = W[0].parcels;                            // aktif tanığın parselleri
+const WFIELDS = ['f_adSoyad','f_tcKimlikNo','f_kimlikSeriNo','f_adres','f_telefon'];
+function stashW(){ WFIELDS.forEach(id => { W[curW].vals[id] = $(id).value; }); }
+function loadW(){
+  WFIELDS.forEach(id => { $(id).value = W[curW].vals[id] || ''; });
+  sahitParcels = W[curW].parcels;
+  refreshSahitList();
+  applyTcValidationStyle($('f_tcKimlikNo'), $('f_tcKimlikNoStatus'));
+}
+function switchW(n){ if(n === curW) return; stashW(); curW = n; loadW(); renderPreview(); }
+document.querySelectorAll('.wtab').forEach(b => b.addEventListener('click', () => switchW(+b.dataset.w)));
+const malikParcels = [];   // {mahalle, ada, parsel}
+
+function renderChipList(containerEl, arr, onRemove){
+  if(arr.length === 0){
+    containerEl.innerHTML = '<span class="chip-empty">Henüz parsel eklenmedi</span>';
+    return;
+  }
+  containerEl.innerHTML = arr.map((p, idx) => {
+    const label = p.ada ? `${escapeHtml(p.ada)}/${escapeHtml(p.parsel)}` : `${escapeHtml(p.parsel)} parsel`;
+    return `<span class="chip">${escapeHtml(p.mahalle)}: ${label}<button type="button" data-idx="${idx}">×</button></span>`;
+  }).join('');
+  containerEl.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      onRemove(parseInt(btn.dataset.idx, 10));
+    });
+  });
+}
+
+function refreshSahitList(){
+  renderChipList($('f_sahitParcelList'), sahitParcels, (idx) => {
+    sahitParcels.splice(idx,1);
+    refreshSahitList();
+    updateMalikSyncAvailability();
+    renderPreview();
+  });
+}
+function refreshMalikList(){
+  renderChipList($('f_malikParcelList'), malikParcels, (idx) => { malikParcels.splice(idx,1); refreshMalikList(); renderPreview(); });
+}
+
+$('f_sahitParcelAdd').addEventListener('click', () => {
+  const mahalle = cleanMahalle($('f_sahitMahalle').value);
+  const ada = $('f_sahitAda').value.trim();
+  const parsel = $('f_sahitParsel').value.trim();
+  if(!mahalle || !parsel){ flashErr([...(!mahalle?['f_sahitMahalle']:[]), ...(!parsel?['f_sahitParsel']:[])]); return; }
+  if(sahitParcels.some(p => trKey(p.mahalle)===trKey(mahalle) && p.ada===ada && p.parsel===parsel)) return;
+  sahitParcels.push({mahalle, ada, parsel});
+  $('f_sahitAda').value = '';
+  $('f_sahitParsel').value = '';
+  $('f_sahitMahalle').focus();
+  refreshSahitList();
+  updateMalikSyncAvailability();
+  renderPreview();
+});
+$('f_malikParcelAdd').addEventListener('click', () => {
+  const mahalle = cleanMahalle($('f_malikMahalle').value);
+  const ada = $('f_malikAda').value.trim();
+  const parsel = $('f_malikParsel').value.trim();
+  if(!mahalle || !parsel){ flashErr([...(!mahalle?['f_malikMahalle']:[]), ...(!parsel?['f_malikParsel']:[])]); return; }
+  if(malikParcels.some(p => trKey(p.mahalle)===trKey(mahalle) && p.ada===ada && p.parsel===parsel)) return;
+  malikParcels.push({mahalle, ada, parsel});
+  $('f_malikAda').value = '';
+  $('f_malikParsel').value = '';
+  if(!$('f_syncMalikMahalle').checked) $('f_malikMahalle').focus();
+  refreshMalikList();
+  renderPreview();
+});
+['f_sahitMahalle','f_sahitAda','f_sahitParsel'].forEach(id => {
+  $(id).addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); $('f_sahitParcelAdd').click(); } });
+});
+['f_malikMahalle','f_malikAda','f_malikParsel'].forEach(id => {
+  $(id).addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); $('f_malikParcelAdd').click(); } });
+});
+
+/* ---------------- Tanık tek mahalle mi kontrolü + Malik senkron checkbox yönetimi ---------------- */
+const trKey = (t) => (t||'').toLocaleLowerCase('tr').trim();
+function cleanMahalle(m){ return (m||'').trim().replace(/\s+(mahallesi|mahallesİ|mahalle|mah\.?)$/i,'').trim(); }
+function flashErr(ids){
+  ids.forEach(id => { const e = $(id); e.classList.add('err'); setTimeout(()=>e.classList.remove('err'),1400); });
+  if(ids.length) $(ids[0]).focus();
+}
+function getSahitDistinctMahalleler(){
+  const seen = new Map();
+  W.forEach(w => w.parcels.forEach(p => { const k = trKey(p.mahalle); if(!seen.has(k)) seen.set(k, p.mahalle); }));
+  return [...seen.values()];
+}
+
+function updateMalikSyncAvailability(){
+  const distinct = getSahitDistinctMahalleler();
+  const checkbox = $('f_syncMalikMahalle');
+  const hint = $('f_syncMalikMahalleHint');
+  const input = $('f_malikMahalle');
+
+  if(distinct.length >= 2){
+    // Önceden senkron ise otomatik doldurulan değeri temizle; kullanıcının yazdığına dokunma
+    if(checkbox.checked || input.hasAttribute('readonly')) input.value = '';
+    checkbox.checked = false;
+    checkbox.disabled = true;
+    hint.style.display = '';
+    input.removeAttribute('readonly');
+    input.style.opacity = '1';
+  } else {
+    checkbox.disabled = false;
+    hint.style.display = 'none';
+    applyMalikMahalleSync();
+  }
+}
+
+function applyMalikMahalleSync(){
+  const checkbox = $('f_syncMalikMahalle');
+  const input = $('f_malikMahalle');
+  const distinct = getSahitDistinctMahalleler();
+
+  if(checkbox.checked && !checkbox.disabled && distinct.length === 1){
+    input.value = distinct[0];
+    input.setAttribute('readonly', 'readonly');
+    input.style.opacity = '0.75';
+  } else {
+    const wasLocked = input.hasAttribute('readonly');
+    input.removeAttribute('readonly');
+    input.style.opacity = '1';
+    if(wasLocked) input.value = '';
+  }
+}
+
+
+
+
+
+
+/* ---------------- Toggle cards (radio / checkbox groups) ---------------- */
+const selections = { kullanim: null, durum: null, ek: new Set() };
+
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>';
+const CARD_DEFS = {
+  durum: [
+    ['vefat_mirasci','Vefat Etti','Mirasçıları kullanmaya devam ediyor'],
+    ['vefat_bos','Vefat Etti','Taşınmaz boş kaldı, kullanılmıyor'],
+    ['hayatta_kendisi','Hayatta','Taşınmazı bizzat kendisi kullanıyor'],
+    ['hayatta_baskasi','Hayatta','İzniyle başkası kullanıyor'],
+    ['hayatta_aile','Hayatta','Aile bireyleri kullanıyor'],
+    ['hayatta_bos','Hayatta','Taşınmaz şu an boş'],
+    ['none','Belirtilmesin','Bu cümleler eklenmez']
+  ],
+  kullanim: [
+    ['tarla','Tarla / Arazi','Tarımsal amaçla ekip biçiyor'],
+    ['ev','Ev / Mesken','İkamet ediyor, hanesi burada'],
+    ['ikisi','Ev + Tarla','Hem oturuyor hem tarım yapıyor'],
+    ['bahce','Bahçe / Meyvelik','Bahçe ve meyve ağaçlarını işliyor'],
+    ['hayvancilik','Hayvancılık','Ahır / mera olarak kullanıyor'],
+    ['isyeri','İşyeri / Ticari','Ticari faaliyet yürütüyor'],
+    ['bos','Boş Arazi','Kullanmadan muhafaza ediyor'],
+    ['none','Belirtilmesin','Kullanım cümlesi eklenmez']
+  ],
+  ek: [
+    ['long_acquaintance','Uzun Yıllardır Tanıma','Maliki uzun süredir tanırım'],
+    ['hemsehri','Aynı Bölgede Yaşıyorum','Bölge sakini olarak biliyorum'],
+    ['akrabalik_yok','Akrabalık / Çıkar Yok','Malikle akrabalığım yok'],
+    ['neighbor','Komşu Parsel','Taşınmaz, parselime komşu'],
+    ['sinir','Sınırları Biliyorum','Arazide gösterebilirim'],
+    ['zilyetlik','Kesintisiz Kullanım','Çekişmesiz, aralıksız zilyetlik'],
+    ['no_other_claim','Başka İddia Sahibi Yok','Başka hak iddia eden yok'],
+    ['devir_yok','Devir / Satış Yok','Başkasına satılmadı, devredilmedi'],
+    ['no_dispute','İhtilaf Yok','Taraflar arasında anlaşmazlık yok']
+  ]
+};
+[['durum','f_durumGrid'],['kullanim','f_kullanimGrid'],['ek','f_ekGrid']].forEach(([g,id]) => {
+  $(id).innerHTML = CARD_DEFS[g].map(([v,t,d]) =>
+    `<div class="toggle-card${g==='ek'?'':' radio-style'}" data-group="${g}" data-value="${v}"><span class="mark">${CHECK_SVG}</span><span><span class="card-title">${t}</span>${d}</span></div>`).join('');
+});
+
+function wireToggleGroup(groupName, multi){
+  document.querySelectorAll(`.toggle-card[data-group="${groupName}"]`).forEach(card => {
+    card.addEventListener('click', () => {
+      const val = card.dataset.value;
+      if(multi){
+        if(selections.ek.has(val)) selections.ek.delete(val); else selections.ek.add(val);
+        card.classList.toggle('selected');
+      } else {
+        const was = card.classList.contains('selected');
+        document.querySelectorAll(`.toggle-card[data-group="${groupName}"]`).forEach(c => c.classList.remove('selected'));
+        if(was){ selections[groupName] = null; }
+        else { card.classList.add('selected'); selections[groupName] = val; }
+      }
+      renderPreview();
+    });
+  });
+}
+wireToggleGroup('kullanim', false);
+wireToggleGroup('durum', false);
+wireToggleGroup('ek', true);
+
+/* ---------------- Cümle bankaları (akıcı, resmî üslup) ---------------- */
+const MALIK = 'Adı geçen malik';
+const cap  = (x) => x ? x.charAt(0).toLocaleUpperCase('tr') + x.slice(1) : x;
+const sent = (x) => cap(x.trim().replace(/[.\s]+$/,'')) + '.';
+const joinVe  = (a) => a.length < 2 ? (a[0]||'') : a.slice(0,-1).join(', ') + ' ve ' + a[a.length-1];
+const joinIle = (a) => a.length < 2 ? (a[0]||'') : a.slice(0,-1).join(', ') + ' ile ' + a[a.length-1];
+
+const KULLANIM = {
+  tarla: {
+    self_past: 'taşınmazı tarımsal amaçla işleyerek düzenli biçimde ekip biçmiş ve arazi üzerinde kesintisiz tarımsal faaliyet yürütmüştür',
+    self_pres: 'taşınmazı tarımsal amaçla işleyerek düzenli biçimde ekip biçmekte ve arazi üzerinde kesintisiz tarımsal faaliyet yürütmektedir',
+    pass_pres: 'taşınmaz tarımsal amaçla işlenerek düzenli biçimde ekilip biçilmekte ve arazi üzerinde kesintisiz tarımsal faaliyet yürütülmektedir' },
+  ev: {
+    self_past: 'söz konusu taşınmazda bizzat ikamet etmiş ve hane halkıyla birlikte yaşamını burada sürdürmüştür',
+    self_pres: 'söz konusu taşınmazda bizzat ikamet etmekte ve hane halkıyla birlikte yaşamını burada sürdürmektedir',
+    pass_pres: 'söz konusu taşınmazda ikamet edilmekte ve yaşam burada sürdürülmektedir' },
+  ikisi: {
+    self_past: 'taşınmazda hem bizzat ikamet etmiş hem de tarımsal faaliyetlerini burada yürütmüştür',
+    self_pres: 'taşınmazda hem bizzat ikamet etmekte hem de tarımsal faaliyetlerini burada yürütmektedir',
+    pass_pres: 'taşınmazda hem ikamet edilmekte hem de tarımsal faaliyet yürütülmektedir' },
+  bahce: {
+    self_past: 'taşınmazı bahçe ve meyvecilik amacıyla işlemiş, ağaç ve ürün bakımını düzenli olarak yapmıştır',
+    self_pres: 'taşınmazı bahçe ve meyvecilik amacıyla işlemekte, ağaç ve ürün bakımını düzenli olarak yapmaktadır',
+    pass_pres: 'taşınmaz bahçe ve meyvecilik amacıyla işlenmekte, ağaç ve ürün bakımı düzenli olarak yapılmaktadır' },
+  hayvancilik: {
+    self_past: 'taşınmazı hayvancılık faaliyetleri kapsamında ahır ve mera olarak kullanmış ve hayvan varlığını burada barındırmıştır',
+    self_pres: 'taşınmazı hayvancılık faaliyetleri kapsamında ahır ve mera olarak kullanmakta ve hayvan varlığını burada barındırmaktadır',
+    pass_pres: 'taşınmaz hayvancılık faaliyetleri kapsamında ahır ve mera olarak kullanılmakta ve hayvan varlığı burada barındırılmaktadır' },
+  isyeri: {
+    self_past: 'taşınmazı işyeri olarak kullanmış ve ticari faaliyetini burada sürdürmüştür',
+    self_pres: 'taşınmazı işyeri olarak kullanmakta ve ticari faaliyetini burada sürdürmektedir',
+    pass_pres: 'taşınmaz işyeri olarak kullanılmakta ve ticari faaliyet burada sürdürülmektedir' },
+  bos: {
+    self_past: 'taşınmazı herhangi bir tarımsal ya da meskûn faaliyette kullanmamış, boş vaziyette muhafaza etmiştir',
+    self_pres: 'taşınmazı herhangi bir tarımsal ya da meskûn faaliyette kullanmamakta, boş vaziyette muhafaza etmektedir',
+    pass_pres: 'taşınmaz herhangi bir tarımsal ya da meskûn faaliyette kullanılmamakta ve boş vaziyette muhafaza edilmektedir' }
+};
+
+const EK_ORDER = ['long_acquaintance','hemsehri','akrabalik_yok','neighbor','sinir','zilyetlik','no_other_claim','devir_yok','no_dispute'];
+const EK_BEYAN_METNI = {
+  long_acquaintance: (v) => v
+    ? 'Adı geçen malik ile hayattayken uzun yıllar boyunca şahsen tanışıklığım bulunmakta olup, taşınmazın geçmişine ve kullanım durumuna yakından vâkıfım'
+    : 'Adı geçen maliki uzun yıllardan bu yana şahsen tanımakta olup, taşınmazın geçmişine ve kullanım durumuna yakından vâkıfım',
+  hemsehri: () => 'Aynı bölgede ikamet eden bir kişi olarak, malik ve taşınmaz hakkındaki bilgilerim doğrudan gözlemime dayanmaktadır',
+  akrabalik_yok: () => 'Adı geçen malik ile aramda herhangi bir akrabalık, ortaklık veya menfaat ilişkisi bulunmamaktadır',
+  neighbor: () => 'Söz konusu taşınmaz, malik olduğum parsellere bitişik ve komşu konumda bulunduğundan, taşınmazın durumunu yakından bilmekte ve takip etmekteyim',
+  sinir: () => 'Taşınmazın sınırlarını ve arazideki konumunu bilmekte olup, gerektiğinde yerinde gösterebilirim',
+  zilyetlik: (v) => v
+    ? 'Taşınmaz üzerindeki fiilî kullanımın, uzun yıllar boyunca adı geçen malik ve mirasçıları adına kesintisiz, çekişmesiz ve aralıksız olarak sürdüğünü bilmekteyim'
+    : 'Taşınmaz üzerindeki fiilî kullanımın, uzun yıllar boyunca adı geçen malik adına kesintisiz, çekişmesiz ve aralıksız olarak sürdüğünü bilmekteyim',
+  no_other_claim: (v) => v
+    ? 'Bölgede, adı geçen malik ve mirasçıları dışında bu taşınmaz üzerinde hak veya mülkiyet iddiasında bulunabilecek başka bir kişinin bulunmadığını, bilgi ve gözlemlerime dayanarak beyan ederim'
+    : 'Bölgede, adı geçen malik dışında bu taşınmaz üzerinde hak veya mülkiyet iddiasında bulunabilecek başka bir kişinin bulunmadığını, bilgi ve gözlemlerime dayanarak beyan ederim',
+  devir_yok: () => 'Taşınmazın bugüne kadar üçüncü kişilere satıldığını veya devredildiğini bilmiyorum',
+  no_dispute: () => 'Taşınmazla ilgili olarak bilgim dahilinde bugüne kadar herhangi bir anlaşmazlık, itiraz veya hukuki ihtilaf yaşanmamıştır'
+};
+
+/* Tek kaynak: seçimlerden cümle listesi + çelişki uyarısı */
+function buildStory(){
+  const durum = (selections.durum && selections.durum !== 'none') ? selections.durum : null;
+  const kul   = (selections.kullanim && selections.kullanim !== 'none') ? selections.kullanim : null;
+  const U = kul ? KULLANIM[kul] : null;
+  const isBos = kul === 'bos';
+  const vefat = !!durum && durum.startsWith('vefat');
+  const out = []; let warn = null;
+  const W_BOS = '“Boş Arazi”, taşınmazı birinin kullandığı bir durumla birlikte seçilemez; kullanım cümlesi beyana eklenmedi.';
+
+  switch(durum){
+    case 'vefat_mirasci':
+      if(U && !isBos){
+        out.push(`${MALIK}, hayatta bulunduğu sürece ${U.self_past}`);
+        out.push('Vefatının ardından da taşınmaz, mirasçıları tarafından aynı şekilde kullanılmaya devam edilmiş olup halen de bu kullanım sürmektedir');
+      } else {
+        out.push(`${MALIK} vefat etmiş olup, taşınmaz vefatının ardından mirasçıları tarafından kullanılmaya devam edilmiş ve halen de bu kullanım sürmektedir`);
+        if(isBos) warn = W_BOS;
+      }
+      break;
+    case 'vefat_bos':
+      if(U && !isBos){
+        out.push(`${MALIK}, hayatta bulunduğu sürece ${U.self_past}`);
+        out.push('Vefatının ardından taşınmaz boş kalmış olup, halen herhangi bir kişi tarafından kullanılmamaktadır');
+      } else {
+        out.push(`${MALIK} vefat etmiş olup, taşınmaz vefatının ardından boş kalmış ve halen herhangi bir kişi tarafından kullanılmamaktadır`);
+      }
+      break;
+    case 'hayatta_kendisi':
+      out.push(U ? `${MALIK} halen hayatta olup, ${U.self_pres}`
+                 : `${MALIK} halen hayatta olup, taşınmazı bizzat kendisi kullanmakta ve tasarrufunda bulundurmaktadır`);
+      break;
+    case 'hayatta_baskasi':
+      out.push(`${MALIK} halen hayatta olup, taşınmazı bizzat kullanmamaktadır`);
+      out.push('Taşınmaz, malikin bilgisi dahilinde ve açık izniyle başka bir kişi tarafından fiilen kullanılmaktadır');
+      if(U && !isBos) out.push(`Bu kapsamda ${U.pass_pres}`); else if(isBos) warn = W_BOS;
+      break;
+    case 'hayatta_aile':
+      out.push(`${MALIK} halen hayatta olup, taşınmaz yakın aile bireyleri tarafından fiilen kullanılmaktadır`);
+      if(U && !isBos) out.push(`Bu kapsamda ${U.pass_pres}`); else if(isBos) warn = W_BOS;
+      break;
+    case 'hayatta_bos':
+      out.push(`${MALIK} halen hayatta olup, taşınmaz şu anda herhangi bir kişi tarafından kullanılmamakta ve boş durumdadır`);
+      if(U && !isBos) warn = '“Hayatta, taşınmaz şu an boş” seçiliyken bir kullanım şekli belirtilemez; kullanım cümlesi beyana eklenmedi.';
+      break;
+    default:
+      if(U) out.push(U.pass_pres);
+  }
+
+  const ek = EK_ORDER.filter(k => selections.ek.has(k)).map(k => sent(EK_BEYAN_METNI[k](vefat)));
+  return { durum: out.map(sent), ek, warn, vefat };
+}
+
+/* Parsel ifadesi: "Gazi Mahallesi 12 ada 5 parsel ile 14 ada 3 parsel sayılı taşınmazların" */
+function formatParcelPhrase(arr){
+  if(!arr.length) return '';
+  const groups = [], idx = new Map();
+  arr.forEach(p => {
+    const k = trKey(p.mahalle);
+    if(!idx.has(k)){ idx.set(k, groups.length); groups.push({mahalle:p.mahalle, items:[]}); }
+    groups[idx.get(k)].items.push(p.ada ? `${p.ada} ada ${p.parsel} parsel` : `${p.parsel} parsel`);
+  });
+  const phrases = groups.map(g => `${g.mahalle} Mahallesi ${joinIle(g.items)}`);
+  return `${joinVe(phrases)} sayılı taşınmaz${arr.length > 1 ? 'ların' : 'ın'}`;
+}
+
+/* ---------------- Collect form state ---------------- */
+function getState(){
+  stashW();
+  const manualZaman = $('f_manualIfadeZaman').checked;
+  const tanikler = W.map((w, i) => {
+    const v = w.vals;
+    const adres = (v.f_adres||'').trim(), tel = (v.f_telefon||'').trim();
+    const adSoyad = (v.f_adSoyad||'').trim();
+    return {
+      no: i+1, adSoyad, tanikAdi: adSoyad,
+      tcKimlikNo: (v.f_tcKimlikNo||'').trim(),
+      kimlikSeriNo: (v.f_kimlikSeriNo||'').trim(),
+      adresTel: tel ? `${adres}${adres ? ' - ' : ''}Tel: ${tel}` : adres,
+      parcels: w.parcels,
+      dolu: !!(adSoyad || (v.f_tcKimlikNo||'').trim() || (v.f_kimlikSeriNo||'').trim() || adres || tel || w.parcels.length)
+    };
+  });
+  return {
+    basvuruNo: $('f_basvuruNo').value.trim(),
+    basvuruTarihi: isoToSlash($('f_basvuruTarihi').value),
+    ifadeAlinanYer: $('f_ifadeAlinanYer').value.trim(),
+    ifadeTarihi: manualZaman ? MANUAL_DATE_PLACEHOLDER : isoToSlash($('f_ifadeTarihi').value),
+    ifadeSaati: manualZaman ? MANUAL_TIME_PLACEHOLDER : $('f_ifadeSaati').value.trim(),
+    tutanakTarihi: manualZaman ? MANUAL_DATE_PLACEHOLDER.replace(/\//g,'.') : isoToDot($('f_ifadeTarihi').value),
+    alan1Adi: $('f_alan1Adi').value.trim(), alan1Unvani: $('f_alan1Unvani').value.trim(),
+    alan2Adi: $('f_alan2Adi').value.trim(), alan2Unvani: $('f_alan2Unvani').value.trim(),
+    malikAd: $('f_malikAd').value.trim(), malikTc: $('f_malikTc').value.trim(),
+    ekCumle: $('f_ekCumle').value.trim(),
+    tanikler
+  };
+}
+
+/* ---------------- Beyan paragrafları (tek kaynak) ---------------- */
+function computeIfadeParagraphs(s, t, story){
+  const paras = [];
+  if(t.adSoyad && t.parcels.length && s.malikAd && s.malikTc && malikParcels.length){
+    const tani = story.vefat ? 'kendisini hayattayken yakinen tanıdığımı' : 'kendisini yakinen tanıdığımı';
+    paras.push(`Ben, ${t.adSoyad}; ${formatParcelPhrase(t.parcels)} maliki olarak, ${formatParcelPhrase(malikParcels)}, ${s.malikTc} T.C. kimlik numaralı ${s.malikAd} adlı kişiye ait olduğunu bildiğimi ve ${tani} beyan ederim.`);
+  }
+  if(story.durum.length) paras.push(story.durum.join(' '));
+  if(story.ek.length)    paras.push(story.ek.join(' '));
+  if(s.ekCumle) s.ekCumle.split(/\r?\n+/).map(x=>x.trim()).filter(Boolean)
+    .forEach(x => paras.push(/[.!?…]$/.test(x) ? x : x + '.'));
+  return paras;
+}
+
+const PARTIAL_CLEAR_FIELD_IDS = ['f_basvuruNo','f_ifadeSaati','f_malikAd','f_malikTc','f_malikMahalle'];
+
+function partialReset(){
+  PARTIAL_CLEAR_FIELD_IDS.forEach(id => { $(id).value = ''; });
+  $('f_basvuruTarihi').value = todayISO();
+  $('f_ifadeTarihi').value = todayISO();
+  ['f_sahitMahalle','f_sahitAda','f_sahitParsel','f_malikAda','f_malikParsel'].forEach(id => { $(id).value = ''; });
+  W.forEach(w => { w.vals = {}; w.parcels.length = 0; });
+  curW = 0; loadW();
+  malikParcels.length = 0; refreshMalikList();
+  $('f_syncMalikMahalle').checked = true;
+  $('f_syncMalikMahalle').disabled = false;
+  $('f_syncMalikMahalleHint').style.display = 'none';
+  Object.entries(TC_FIELD_MAP).forEach(([i,st]) => applyTcValidationStyle($(i), $(st)));
+  $('f_statusMsg').textContent = '';
+  updateMalikSyncAvailability();
+  renderPreview();
+}
+
+function saveState(){
+  try{
+    stashW();
+    const data = { fields:{}, checks:{}, malikParcels,
+      W: W.map(w => ({vals:w.vals, parcels:w.parcels})),
+      selections:{ kullanim:selections.kullanim, durum:selections.durum, ek:Array.from(selections.ek) } };
+    TEXT_FIELD_IDS.forEach(id => data.fields[id] = $(id).value);
+    CHECK_FIELD_IDS.forEach(id => data.checks[id] = $(id).checked);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){}
+}
+
+function loadState(){
+  let data;
+  try{ data = JSON.parse(localStorage.getItem(STORAGE_KEY)); }catch(e){}
+  if(!data) return;
+  TEXT_FIELD_IDS.forEach(id => { if(data.fields && data.fields[id] !== undefined) $(id).value = data.fields[id]; });
+  CHECK_FIELD_IDS.forEach(id => { if(data.checks && data.checks[id] !== undefined) $(id).checked = data.checks[id]; });
+  $('f_ifadeZamanAutoWrap').style.display = $('f_manualIfadeZaman').checked ? 'none' : '';
+  $('f_ifadeZamanManualNote').style.display = $('f_manualIfadeZaman').checked ? '' : 'none';
+  if(Array.isArray(data.W)) data.W.forEach((w,i) => { if(W[i]){ W[i].vals = w.vals || {}; W[i].parcels.push(...(w.parcels || [])); } });
+  if(Array.isArray(data.malikParcels)) malikParcels.push(...data.malikParcels);
+  curW = 0; loadW();
+  refreshMalikList();
+  updateMalikSyncAvailability();
+  if(data.selections){
+    selections.kullanim = data.selections.kullanim || null;
+    selections.durum = data.selections.durum || null;
+    (data.selections.ek || []).forEach(v => selections.ek.add(v));
+    ['kullanim','durum'].forEach(g => { if(selections[g]) document.querySelector(`.toggle-card[data-group="${g}"][data-value="${selections[g]}"]`)?.classList.add('selected'); });
+    selections.ek.forEach(v => document.querySelector(`.toggle-card[data-group="ek"][data-value="${v}"]`)?.classList.add('selected'));
+  }
+}
+
+/* ---------------- Live preview render (2 sayfa) ---------------- */
+function pageHtml(s, t, paras){
+  const v = (x) => x ? escapeHtml(x) : '—';
+  const body = paras.length
+    ? paras.map(p => `<p>${escapeHtml(p)}</p>`).join('')
+    : '<p class="placeholder-text">Yukarıdaki alanları ve hikâye kartlarını doldurdukça beyan metni burada oluşacak…</p>';
+  return `<div class="page-block">
+  <div class="page-label">${t.no}. Tanık${t.adSoyad ? ' · ' + escapeHtml(t.adSoyad) : ''}</div>
+  <div class="page-shell">
+    <div class="doc-header">EK-1</div>
+    <div class="doc-title">İFADE TUTANAĞI</div>
+    <table class="doc-table">
+      <tr><td class="lbl-cell">İfade Sebebi</td><td class="val-cell">Tanık</td><td class="lbl-cell">Başvuru No</td><td class="val-cell">${v(s.basvuruNo)}</td></tr>
+      <tr><td class="lbl-cell">Adı Soyadı</td><td class="val-cell">${v(t.adSoyad)}</td><td class="lbl-cell">Başvuru Tarihi</td><td class="val-cell">${v(s.basvuruTarihi)}</td></tr>
+      <tr><td class="lbl-cell">T.C. Kimlik No</td><td class="val-cell">${v(t.tcKimlikNo)}</td><td class="lbl-cell">İfade Tarihi</td><td class="val-cell">${v(s.ifadeTarihi)}</td></tr>
+      <tr><td class="lbl-cell">Kimlik Seri No</td><td class="val-cell">${v(t.kimlikSeriNo)}</td><td class="lbl-cell">İfade Saati</td><td class="val-cell">${v(s.ifadeSaati)}</td></tr>
+      <tr><td class="lbl-cell" colspan="2"><b>Adresi ve Telefonu:</b> ${escapeHtml(t.adresTel)}</td><td class="lbl-cell" colspan="2"><b>İfade Alınan Yer:</b> ${escapeHtml(s.ifadeAlinanYer)}</td></tr>
+      <tr><td class="body-cell" colspan="4">
+        <div class="stmt-block">${body}</div>
+        <p class="legal-fixed">Bu beyanımla, yapılacak işlemlerle ilgili olarak doğabilecek her türlü hukuki ve cezai sorumluluğu kabul ettiğimi açıkça ifade ederim.</p>
+        <p class="legal-fixed">Yukarıdaki ifade tarafına okunup okutturulmuş, doğruluğu ve beyana uygunluğu taraflarca anlaşılmış ve tutanak müştereken imzalanmıştır. ${v(s.tutanakTarihi)}</p>
+        <table class="sign-table">
+          <tr><td>Tanık</td><td>İfadeyi Alan</td><td>İfadeyi Alan</td></tr>
+          <tr class="sign-gap"><td>${v(t.tanikAdi)}</td><td>${v(s.alan1Adi)}</td><td>${v(s.alan2Adi)}</td></tr>
+          <tr class="sign-title"><td></td><td>${v(s.alan1Unvani)}</td><td>${v(s.alan2Unvani)}</td></tr>
+        </table>
+      </td></tr>
+    </table>
+    <div class="doc-footer">70156023.FR.434&nbsp;&nbsp;Rev. No/Tarih: 00/31.05.2016</div>
+  </div></div>`;
+}
+
+function renderPreview(){
+  const s = getState();
+  const story = buildStory();
+  $('f_storyWarn').textContent = story.warn || '';
+  $('f_storyWarn').style.display = story.warn ? 'block' : 'none';
+  const aktif = s.tanikler.filter((t, i) => i === 0 || t.dolu);
+  $('f_pages').innerHTML = aktif.map(t => pageHtml(s, t, computeIfadeParagraphs(s, t, story))).join('');
+  document.querySelectorAll('.wtab').forEach((b, i) => {
+    b.classList.toggle('active', i === curW);
+    $('f_wtabName' + i).textContent = s.tanikler[i].adSoyad || (i === 1 ? 'İsteğe bağlı' : 'Henüz girilmedi');
+  });
+  requestAnimationFrame(fitPreviewScale);
+  saveState();
+}
+
+[...TEXT_FIELD_IDS, ...WFIELDS].forEach(id => { $(id).addEventListener('input', renderPreview); });
+
+
+
+loadState();
+renderPreview();
+fitPreviewScale();
+
+
+
+
+Object.entries(TC_FIELD_MAP).forEach(([inputId, statusId]) => {
+  const el = $(inputId);
+  const statusEl = $(statusId);
+  el.addEventListener('input', () => applyTcValidationStyle(el, statusEl));
+});
+
+// Sayfa yüklenince (localStorage'dan gelen değerler için) hemen kontrol et
+Object.entries(TC_FIELD_MAP).forEach(([inputId, statusId]) => {
+  applyTcValidationStyle($(inputId), $(statusId));
+});
+
+
+
+
+$('f_resetBtn').addEventListener('click', () => {
+  $('f_resetModal').classList.add('open');
+});
+$('f_resetCancel').addEventListener('click', () => {
+  $('f_resetModal').classList.remove('open');
+});
+$('f_resetConfirm').addEventListener('click', () => {
+  $('f_resetModal').classList.remove('open');
+  fullReset();
+});
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape'){
+    $('f_resetModal').classList.remove('open');
+    $('f_partialResetModal').classList.remove('open');
+  }
+});
+window.addEventListener('load', fitPreviewScale);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreviewScale);
+
+function fullReset(){
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  document.querySelectorAll('.form-panel input[type="text"], .form-panel textarea').forEach(el => { el.value = ''; });
+  $('f_basvuruTarihi').value = todayISO();
+  $('f_ifadeTarihi').value = todayISO();
+  $('f_ifadeSaati').value = '';
+  $('f_manualIfadeZaman').checked = false;
+  $('f_ifadeZamanAutoWrap').style.display = '';
+  $('f_ifadeZamanManualNote').style.display = 'none';
+  $('f_syncMalikMahalle').checked = true;
+  W.forEach(w => { w.vals = {}; w.parcels.length = 0; });
+  curW = 0; loadW();
+  malikParcels.length = 0; refreshMalikList();
+  selections.kullanim = null; selections.durum = null; selections.ek.clear();
+  document.querySelectorAll('.toggle-card.selected').forEach(c => c.classList.remove('selected'));
+  Object.entries(TC_FIELD_MAP).forEach(([i,st]) => applyTcValidationStyle($(i), $(st)));
+  $('f_statusMsg').textContent = '';
+  updateMalikSyncAvailability();
+  renderPreview();
+}
+
+$('f_resetModal').addEventListener('click', (e) => {
+  if(e.target.id === 'f_resetModal') $('f_resetModal').classList.remove('open');
+});
+
+
+
+
+
+
+
+
+$('f_partialResetBtn').addEventListener('click', () => {
+  $('f_partialResetModal').classList.add('open');
+});
+$('f_partialResetCancel').addEventListener('click', () => {
+  $('f_partialResetModal').classList.remove('open');
+});
+$('f_partialResetConfirm').addEventListener('click', () => {
+  $('f_partialResetModal').classList.remove('open');
+  partialReset();
+});
+$('f_partialResetModal').addEventListener('click', (e) => {
+  if(e.target.id === 'f_partialResetModal') $('f_partialResetModal').classList.remove('open');
+});
+
+
+
+
+/* ---------------- Base64 -> Uint8Array ---------------- */
+function b64ToUint8(b64){
+  const binary = atob(b64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for(let i=0;i<len;i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+/* ---------------- Build statement paragraphs XML for docx ---------------- */
+function buildStatementParagraphsXml(paras){
+  const src = paras.length ? paras : ['Ben, ..., beyan ederim.'];
+  return src.map(line => (
+    '<w:p w:rsidR="0062000C" w:rsidRDefault="0062000C" w:rsidP="0062000C">' +
+    '<w:pPr><w:spacing w:after="120" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/>' +
+    '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/></w:rPr></w:pPr>' +
+    '<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/></w:rPr>' +
+    `<w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`
+  )).join('');
+}
+
+/* ---------------- Generate & download docx (her tanık için ayrı dosya) ---------------- */
+function replaceMarkerParagraph(xml, marker, newXml){
+  const i = xml.indexOf(marker);
+  if(i < 0) return null;
+  const a = Math.max(xml.lastIndexOf('<w:p ', i), xml.lastIndexOf('<w:p>', i));
+  const b = xml.indexOf('</w:p>', i) + 6;
+  if(a < 0 || b < 6) return null;
+  return xml.slice(0, a) + newXml + xml.slice(b);
+}
+
+async function buildDocxBlob(bytes, s, t, story){
+  const zip = await JSZip.loadAsync(bytes);
+  let xml = await zip.file('word/document.xml').async('string');
+  const map = {
+    '{{IFADE_SEBEBI}}': 'Tanık', '{{BASVURU_NO}}': s.basvuruNo, '{{AD_SOYAD}}': t.adSoyad,
+    '{{BASVURU_TARIHI}}': s.basvuruTarihi, '{{TC_KIMLIK_NO}}': t.tcKimlikNo, '{{IFADE_TARIHI}}': s.ifadeTarihi,
+    '{{KIMLIK_SERI_NO}}': t.kimlikSeriNo, '{{IFADE_SAATI}}': s.ifadeSaati, '{{ADRES_TEL}}': t.adresTel,
+    '{{IFADE_ALINAN_YER}}': s.ifadeAlinanYer, '{{TUTANAK_TARIHI}}': s.tutanakTarihi, '{{TANIK_ADI}}': t.tanikAdi,
+    '{{ALAN1_ADI}}': s.alan1Adi, '{{ALAN1_UNVANI}}': s.alan1Unvani, '{{ALAN2_ADI}}': s.alan2Adi, '{{ALAN2_UNVANI}}': s.alan2Unvani
+  };
+  for(const [k, val] of Object.entries(map)) xml = xml.split(k).join(escapeXml(val));
+  const replaced = replaceMarkerParagraph(xml, '@@IFADE_METNI_BLOCK@@', buildStatementParagraphsXml(computeIfadeParagraphs(s, t, story)));
+  if(replaced === null) throw new Error('MARKER');
+  if(/\{\{[A-Z0-9_]+\}\}/.test(replaced)) throw new Error('PLACEHOLDER');
+  zip.file('word/document.xml', replaced);
+  return zip.generateAsync({ type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+function triggerDownload(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+async function generateDocx(){
+  const statusEl = $('f_statusMsg'), btn = $('f_downloadBtn');
+  const s = getState(), story = buildStory();
+  const aktif = s.tanikler.filter((t, i) => i === 0 || t.dolu);
+  const missing = [];
+  if(!s.basvuruNo) missing.push('Başvuru No');
+  if(!$('f_basvuruTarihi').value) missing.push('Başvuru Tarihi');
+  if(!s.ifadeAlinanYer) missing.push('İfade Alınan Yer');
+  if(!$('f_manualIfadeZaman').checked){
+    if(!$('f_ifadeTarihi').value) missing.push('İfade Tarihi');
+    if(!s.ifadeSaati) missing.push('İfade Saati');
+  }
+  aktif.forEach(t => {
+    const L = `${t.no}. Tanık`;
+    if(!t.adSoyad) missing.push(`${L} Adı Soyadı`);
+    if(!t.tcKimlikNo) missing.push(`${L} T.C. Kimlik No`);
+    else if(!isValidTCKimlik(t.tcKimlikNo)) missing.push(`${L} T.C. Kimlik No geçersiz`);
+    else if(t.tcKimlikNo === s.malikTc) missing.push(`${L} T.C.'si malikle aynı olamaz`);
+    if(!t.parcels.length) missing.push(`${L} Ada/Parsel Bilgisi`);
+  });
+  if(aktif.length === 2 && aktif[0].tcKimlikNo && aktif[0].tcKimlikNo === aktif[1].tcKimlikNo) missing.push('1. ve 2. tanığın T.C. numarası aynı olamaz');
+  if(!s.malikAd) missing.push('Malik Adı Soyadı');
+  if(!s.malikTc) missing.push('Malikin T.C. Kimlik No');
+  else if(!isValidTCKimlik(s.malikTc)) missing.push('Malikin T.C. Kimlik No geçersiz');
+  if(!malikParcels.length) missing.push('Malikin Ada/Parsel Bilgisi');
+  if(missing.length){
+    statusEl.style.color = '#c24a34';
+    statusEl.textContent = 'Eksik/hatalı alan(lar): ' + missing.join(', ');
+    return;
+  }
+
+  btn.disabled = true;
+  const originalLabel = btn.innerHTML;
+  btn.innerHTML = 'Belgeler hazırlanıyor…';
+  statusEl.style.color = '#9aa3b5'; statusEl.textContent = '';
+  try{
+    const bytes = b64ToUint8(TEMPLATE_DOCX_B64);
+    const used = new Set(), files = [];
+    for(let i = 0; i < aktif.length; i++){
+      const t = aktif[i];
+      const blob = await buildDocxBlob(bytes, s, t, story);
+      const safe = t.adSoyad.replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'_') || `Tanik${t.no}`;
+      let fn = `Ifade_Tutanagi_${safe}.docx`;
+      if(used.has(fn)) fn = `Ifade_Tutanagi_${safe}_${t.no}.docx`;
+      used.add(fn); files.push({fn, blob});
+    }
+    if(files.length === 1){
+      triggerDownload(files[0].blob, files[0].fn);
+    } else {
+      const z = new JSZip();
+      files.forEach(f => z.file(f.fn, f.blob));
+      triggerDownload(await z.generateAsync({type:'blob'}), 'Ifade_Tutanaklari.zip');
+    }
+    statusEl.style.color = '#4f7a5c';
+    statusEl.textContent = 'İndirildi: ' + (files.length > 1 ? `Ifade_Tutanaklari.zip (${files.length} belge)` : files[0].fn);
+  } catch(err){
+    console.error(err);
+    statusEl.style.color = '#c24a34';
+    statusEl.textContent =
+      (typeof JSZip === 'undefined') ? 'Word kütüphanesi yüklenemedi; internet bağlantınızı kontrol edip sayfayı yenileyin.' :
+      err.message === 'MARKER' ? 'Şablonda beyan metni alanı (@@IFADE_METNI_BLOCK@@) bulunamadı.' :
+      err.message === 'PLACEHOLDER' ? 'Şablonda doldurulamayan {{...}} alanı kaldı; şablon etiketleri Word tarafından bölünmüş olabilir.' :
+      'Bir hata oluştu, lütfen tekrar deneyin.';
+  } finally {
+    btn.disabled = false; btn.innerHTML = originalLabel;
+  }
+}
+
+/* Konsoldan: testHikaye()  → tüm durum × kullanım × ek kombinasyonlarını dener */
+window.testHikaye = function(){
+  const sv = {k:selections.kullanim, d:selections.durum, e:new Set(selections.ek)};
+  const D=[null,...CARD_DEFS.durum.map(c=>c[0])], K=[null,...CARD_DEFS.kullanim.map(c=>c[0])], E=CARD_DEFS.ek.map(c=>c[0]);
+  let n=0; const bad=[];
+  for(const d of D) for(const k of K) for(let m=0;m<(1<<E.length);m++){
+    selections.durum=d; selections.kullanim=k; selections.ek=new Set(E.filter((_,i)=>(m>>i)&1));
+    const st=buildStory(), all=[...st.durum,...st.ek], txt=all.join(' '); n++;
+    const errs=[];
+    if(/undefined|null|NaN/.test(txt)) errs.push('undefined');
+    if(/\s{2,}|\.\.| ,|,,/.test(txt)) errs.push('noktalama');
+    if(all.some(x=>!/\.$/.test(x)||x[0]!==x[0].toLocaleUpperCase('tr'))) errs.push('cümle başı/sonu');
+    if(/boş vaziyette/.test(txt)&&/(ikamet et(mekte|miş)|ikamet edilmekte|ekip biçm|hayvancılık faaliyetleri|bahçe ve meyvecilik|işyeri olarak)/.test(txt)) errs.push('çelişki');
+    if(errs.length) bad.push({d,k,m,errs});
+  }
+  selections.kullanim=sv.k; selections.durum=sv.d; selections.ek=sv.e;
+  console.log(n+' kombinasyon denendi, hatalı: '+bad.length, bad.slice(0,10));
+  return bad;
+};
+
+$('f_downloadBtn').addEventListener('click', generateDocx);
+
+
+const TEMPLATE_DOCX_B64 = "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";
+
+
+</script>
+</body>
+</html>
