@@ -734,6 +734,11 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;}
   .download-bar{padding:14px 12px calc(12px + env(safe-area-inset-bottom));}
   .modal-btn{min-height:44px;}
 }
+/* Ana sayfa butonu */
+.home-btn{display:flex;align-items:center;gap:7px;background:var(--panel-bg-2);border:1px solid var(--border-soft);color:var(--text-mute);border-radius:22px;padding:8px 15px 8px 11px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.4px;text-decoration:none;white-space:nowrap;transition:border-color .15s,color .15s,transform .12s;}
+.home-btn svg{width:15px;height:15px;color:var(--bronze);flex:none;}
+.home-btn:hover{border-color:var(--bronze-soft);color:var(--text-light);transform:translateY(-1px);}
+@media (max-width:560px){.header-right{flex-wrap:wrap;gap:10px;}.home-btn{padding:10px 14px 10px 11px;}}
 </style>
 </head>
 <body>
@@ -751,6 +756,10 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;}
 
 
     <div class="header-right">
+
+      <a class="home-btn" href="https://emvalis.github.io/" title="Ana sayfaya dön">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Ana Sayfa
+      </a>
 
       <div class="reset-group">
         <button class="rg-btn soft" id="f_partialResetBtn" type="button">
