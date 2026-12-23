@@ -1,0 +1,87 @@
+/* ===== Lacivert + altın görünüm, animasyonlar ===== */
+html[data-theme="light"]{--app-bg:#e9ecf6;--panel-bg:#ffffff;--panel-bg-2:#f6f7fc;--panel-bg-3:#edf0fa;--border-soft:#d8ddef;--text-light:#1b2246;--text-mute:#59618a;--a:#4553b8;--a-soft:rgba(69,83,184,.10);--ok:#1f8a64;--golge:rgba(31,42,90,.16)}
+:root,:root[data-theme="dark"]{--app-bg:#0f1328;--panel-bg:#191f3a;--panel-bg-2:#212847;--panel-bg-3:#262e52;--border-soft:#343d68;--text-light:#eceefb;--text-mute:#a7aed4;--a:#8f9cf5;--a-soft:rgba(143,156,245,.15);--ok:#3db88a;--golge:rgba(0,0,0,.4)}
+:root{--w1:#4553b8;--w2:#0d7d74;--altin:#e3b566;--seal:var(--a);--seal-bright:var(--a);--bronze:#b08a45;--bronze-soft:var(--a);--focus:var(--a);--ink:#1b2246}
+body{background-image:none}
+
+.app-header{position:relative;overflow:hidden;border:0;border-radius:24px;padding:26px 30px;background:linear-gradient(125deg,#161d42,#2c3a7e 60%,#3f4ea6);box-shadow:0 18px 40px var(--golge);animation:in .6s both}
+.app-header::after{content:"";position:absolute;width:420px;height:420px;right:-90px;top:-230px;border-radius:50%;background:radial-gradient(closest-side,rgba(227,181,102,.45),transparent);animation:gez 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes gez{to{transform:translate(-180px,70px)}}
+.app-header h1{font-size:2.1rem;color:#fff;margin:4px 0}
+.app-header h1::after{content:"";display:block;height:3px;width:74px;border-radius:3px;background:var(--altin);animation:ciz 1s .4s both}
+@keyframes ciz{from{width:0}}
+.app-header .eyebrow{color:var(--altin)}
+.app-header .sub{display:block;color:#cdd3f5;margin:8px 0 0}
+.header-right{position:relative;z-index:1}
+.app-header .home-btn,.app-header .reset-group,.app-header .tog{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);transition:transform .25s,background-color .25s}
+.app-header .home-btn,.app-header .rg-btn{color:#fff}
+.app-header .rg-btn.hard{color:#ffc2c2}
+.app-header .home-btn:hover,.app-header .reset-group:hover,.app-header .tog:hover{transform:translateY(-2px);background:rgba(255,255,255,.2)}
+
+.form-panel{border-radius:24px;box-shadow:0 20px 45px var(--golge);animation:in .7s .1s both}
+.adimlar{padding:14px 10px 0;gap:4px;border:0}
+.adimlar button{border:0;border-radius:16px;transition:transform .25s}
+.adimlar button:hover{transform:translateY(-3px)}
+.adimlar i{width:42px;height:42px;border:0;border-radius:50%;background:var(--panel-bg-3);transition:transform .4s cubic-bezier(.3,1.7,.5,1),background-color .3s}
+.adimlar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.adimlar [aria-current] i{background:linear-gradient(135deg,#4553b8,#2c3a7e);color:#fff;transform:scale(1.14);box-shadow:0 0 0 3px var(--altin),0 10px 20px var(--golge)}
+.adimlar .bitti:not([aria-current]) i{background:var(--ok);color:#fff}
+.ilerleme{height:6px;margin:10px 24px 0;background:var(--panel-bg-3);border-radius:6px;overflow:hidden}
+.ilerleme b{display:block;height:100%;background:linear-gradient(90deg,#4553b8,var(--altin));transition:width .6s cubic-bezier(.3,1.3,.5,1)}
+.form-panel .section:not([hidden]){animation:in .45s both}
+.section-head h2::after{content:"";display:block;width:40px;height:3px;margin-top:5px;border-radius:3px;background:var(--altin)}
+
+input:not([type=checkbox]):not([type=file]),select,textarea{border-radius:12px;transition:border-color .2s,box-shadow .25s,transform .2s}
+input:not([readonly]):focus,select:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 4px var(--a-soft);transform:translateY(-1px)}
+.toggle-card,.pdf-zone{border-radius:16px;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,border-color .2s}
+.toggle-card:hover,.pdf-zone:hover{transform:translateY(-3px);box-shadow:0 10px 22px var(--golge);border-color:var(--a)}
+.toggle-card.selected{border-color:var(--a);background:var(--a-soft);box-shadow:inset 0 0 0 1px var(--a);animation:zip .4s}
+.toggle-card.selected .mark{background:var(--a);border-color:transparent}
+@keyframes zip{40%{transform:scale(1.05)}70%{transform:scale(.98)}}
+details.pdf-box>summary{padding:12px 14px;border-radius:14px;background:var(--panel-bg-3)}
+details.pdf-box[open] .pdf-zone{animation:in .35s both}
+.pdf-zone{border-color:var(--a);text-align:center;padding:22px 16px}
+.pdf-zone.drag{transform:scale(1.03)}
+.pdf-msg.ok,.pdf-msg.warn,.pdf-msg.err,.toast{animation:in .35s both}
+.chip{border-radius:20px;animation:zip .45s}
+.parcel-add-btn,.gecis button,.download-btn,.onizle{border-radius:14px!important;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,filter .2s}
+.parcel-add-btn:hover,.gecis button:hover,.download-btn:hover{transform:translateY(-3px);filter:brightness(1.1)}
+.parcel-add-btn:active,.gecis button:active,.download-btn:active,.onizle:active{transform:scale(.95)}
+.parcel-add-btn,#f_ileri,html[data-theme="dark"] #f_ileri,.download-bar .download-btn,.onizle{background:linear-gradient(135deg,#4553b8,#2c3a7e);border:0;color:#fff;box-shadow:0 8px 18px var(--golge)}
+.download-bar .download-btn.pdf{background:linear-gradient(135deg,#e9c07a,#c9943f);color:#1b2246}
+.preview-wrap{animation:in .7s .25s both;scrollbar-width:thin}
+.page-label{color:var(--w1);font-weight:700}
+.page-block:nth-child(2) .page-label{color:var(--w2)}
+.page-shell{border-radius:8px;border-top:6px solid var(--w1);box-shadow:0 20px 44px var(--golge);transition:transform .3s,box-shadow .3s}
+.page-block:nth-child(2) .page-shell{border-top-color:var(--w2)}
+.page-shell:hover{box-shadow:0 28px 60px var(--golge)}
+.modal-overlay.open .modal-box{border-radius:22px;animation:zip .4s}
+.konfeti{position:fixed;width:9px;height:14px;border-radius:3px;pointer-events:none;z-index:99}
+
+/* Tanık kişi kartları */
+.witness-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}
+.witness-tabs .wtab{--k:var(--w1);position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 14px;text-align:center;border:2px solid var(--border-soft);border-radius:18px;background:var(--panel-bg);color:var(--text-light);transition:transform .35s cubic-bezier(.3,1.6,.5,1),background-color .3s,box-shadow .3s}
+.witness-tabs .wtab[data-w="1"]{--k:var(--w2)}
+.witness-tabs .wtab:hover{transform:translateY(-4px);border-color:var(--k)}
+.witness-tabs .wtab .avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:700 1.15rem 'Inter',sans-serif;color:var(--k);border:2px dashed var(--k);transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
+.wtab.kayitli .avatar{border-style:solid;background:var(--k);color:#fff}
+.wtab b,.wtab span{color:inherit}
+.wtab .durum{font-size:.74rem;opacity:.8}
+.witness-tabs .wtab.active{background:var(--k);border-color:var(--k);color:#fff;box-shadow:0 14px 28px var(--golge);transform:translateY(-4px)}
+.wtab.active::after{content:"";position:absolute;bottom:-14px;left:50%;margin-left:-11px;border:11px solid transparent;border-top-color:var(--k);border-bottom:0}
+.wtab.active .avatar{background:#fff;color:var(--k);border-color:#fff;transform:scale(1.1)}
+.tanik-alani{--k:var(--w1);margin-top:16px;border:2px solid var(--k);border-radius:20px;padding:14px 16px 16px;--a:var(--k);--a-soft:color-mix(in srgb,var(--k) 14%,transparent);transition:border-color .3s}
+.section[data-tanik="2"] .tanik-alani{--k:var(--w2)}
+.section[data-tanik="2"] .parcel-add-btn{background:var(--w2)}
+.tanik-alani.kay-sol{animation:sol .4s both}.tanik-alani.kay-sag{animation:sag .4s both}
+@keyframes sol{from{opacity:0;translate:-28px 0}}
+@keyframes sag{from{opacity:0;translate:28px 0}}
+.tanik-serit{font-weight:700;color:var(--k);margin-bottom:10px}
+html[data-theme="dark"] .tanik-serit{color:#fff}
+.tanik-alani .subsection:first-of-type{border-top:0;margin-top:0}
+
+@keyframes in{from{opacity:0;translate:0 16px}}
+@media (max-width:480px){.app-header{padding:20px 18px}.app-header h1{font-size:1.7rem}.adimlar i{width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app-header .titles .sub{color:#d5daf8}
+html input:focus-visible,html select:focus-visible,html textarea:focus-visible{outline-color:var(--a)}

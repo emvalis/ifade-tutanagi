@@ -1,0 +1,121 @@
+html[data-renk="okyanus"][data-theme="light"]{--h1:#0b4f6c;--h2:#1282a2;--a:#0f7ea0;--w1:#0f7ea0;--w2:#c2673b;--c3:#5b62b8;--app-bg:#eef6f8;--panel-bg:#fff;--panel-bg-2:#fbfcfd;--panel-bg-3:#e3f0f4;--border-soft:color-mix(in srgb,#0f7ea0 20%,#fff);--text-light:#1d2733;--text-mute:#55636f;--on:#fff;--golge:color-mix(in srgb,#0b4f6c 18%,transparent)}
+html[data-renk="okyanus"][data-theme="dark"]{--h1:#0b4f6c;--h2:#1282a2;--a:#4cc3e0;--w1:#4cc3e0;--w2:#f0a075;--c3:#a3a9f5;--app-bg:#0c171d;--panel-bg:#13232b;--panel-bg-2:#1b303a;--panel-bg-3:#1b303a;--border-soft:color-mix(in srgb,#4cc3e0 24%,#13232b);--text-light:#eef3f6;--text-mute:#a9b8c2;--on:#0e1519;--golge:rgba(0,0,0,.45)}
+html[data-renk="zumrut"][data-theme="light"]{--h1:#0f4c3a;--h2:#1d7a5f;--a:#1b7f63;--w1:#1b7f63;--w2:#8a5aa8;--c3:#b07d22;--app-bg:#f0f7f3;--panel-bg:#fff;--panel-bg-2:#fbfcfd;--panel-bg-3:#e4f1ea;--border-soft:color-mix(in srgb,#1b7f63 20%,#fff);--text-light:#1d2733;--text-mute:#55636f;--on:#fff;--golge:color-mix(in srgb,#0f4c3a 18%,transparent)}
+html[data-renk="zumrut"][data-theme="dark"]{--h1:#0f4c3a;--h2:#1d7a5f;--a:#52cfa6;--w1:#52cfa6;--w2:#cba0e6;--c3:#e8bc62;--app-bg:#0d1814;--panel-bg:#14241e;--panel-bg-2:#1c3129;--panel-bg-3:#1c3129;--border-soft:color-mix(in srgb,#52cfa6 24%,#14241e);--text-light:#eef3f6;--text-mute:#a9b8c2;--on:#0e1519;--golge:rgba(0,0,0,.45)}
+html[data-renk="lavanta"][data-theme="light"]{--h1:#43327a;--h2:#7357b6;--a:#6a4fb3;--w1:#6a4fb3;--w2:#b84a78;--c3:#2a7f9e;--app-bg:#f5f2fc;--panel-bg:#fff;--panel-bg-2:#fbfcfd;--panel-bg-3:#ece7f8;--border-soft:color-mix(in srgb,#6a4fb3 20%,#fff);--text-light:#1d2733;--text-mute:#55636f;--on:#fff;--golge:color-mix(in srgb,#43327a 18%,transparent)}
+html[data-renk="lavanta"][data-theme="dark"]{--h1:#43327a;--h2:#7357b6;--a:#b39bf5;--w1:#b39bf5;--w2:#f28fb8;--c3:#6cc6e4;--app-bg:#14111f;--panel-bg:#1d192d;--panel-bg-2:#28223e;--panel-bg-3:#28223e;--border-soft:color-mix(in srgb,#b39bf5 24%,#1d192d);--text-light:#eef3f6;--text-mute:#a9b8c2;--on:#0e1519;--golge:rgba(0,0,0,.45)}
+
+html[data-renk]{--a-soft:color-mix(in srgb,var(--a) 13%,transparent);--seal:var(--a);--seal-bright:var(--a);--bronze:var(--a);--bronze-soft:var(--a);--focus:var(--a);--altin:#ffd58a;--ok:#23936b}
+body{background-image:none;transition:background-color .5s,color .5s}
+html[data-renk] .app-header{background:linear-gradient(120deg,var(--h1),var(--h2),var(--h1));background-size:220% 100%;animation:in .6s both,akis 14s ease-in-out infinite alternate}
+@keyframes akis{to{background-position:100% 0}}
+.renkler{display:flex;gap:8px;align-items:center}
+.renkler button{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.55);cursor:pointer;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.renkler button:hover{transform:scale(1.2)}
+.renkler button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35);transform:scale(1.15)}
+
+/* Kartlar */
+html[data-renk] .form-panel,html[data-renk] .modal-box{background:var(--panel-bg);border:1px solid var(--border-soft);color:var(--text-light)}
+html[data-renk] .modal-box p{color:var(--text-mute)}
+html[data-renk] :is(.toggle-card,.chip,.fixed-note,details.pdf-box>summary,.pdf-zone){background:var(--panel-bg-2);border-color:var(--border-soft);color:var(--text-light)}
+html[data-renk] details.pdf-box>summary{background:var(--a-soft)}
+html[data-renk] :is(input:not([type=checkbox]):not([type=file]),select,textarea){background:var(--panel-bg-2);border-color:var(--border-soft);color:var(--text-light)}
+html[data-renk] .toggle-card .card-title{color:var(--text-light)}
+html[data-renk] #f_durumGrid{--k:var(--a)}
+html[data-renk] #f_kullanimGrid{--k:var(--w2)}
+html[data-renk] #f_ekGrid{--k:var(--c3)}
+html[data-renk] .toggle-grid .toggle-card{border-left:4px solid var(--k)}
+html[data-renk] .toggle-grid .toggle-card:hover{border-color:var(--k)}
+html[data-renk] .toggle-grid .toggle-card.selected{border-color:var(--k);background:color-mix(in srgb,var(--k) 16%,var(--panel-bg));box-shadow:0 8px 18px color-mix(in srgb,var(--k) 25%,transparent)}
+html[data-renk] .toggle-grid .toggle-card.selected .mark{background:var(--k);border-color:var(--k);animation:don .45s}
+html[data-renk] .story-warn{background:color-mix(in srgb,var(--w2) 14%,var(--panel-bg));border-color:var(--w2);color:var(--text-light)}
+html[data-renk] :is(.adimlar [aria-current] i,.parcel-add-btn,#f_ileri,.download-bar .download-btn,.onizle){background:linear-gradient(135deg,var(--h2),var(--h1));color:#fff}
+html[data-renk] .download-bar .download-btn.pdf{background:var(--panel-bg);color:var(--a);border:2px solid var(--a)}
+html[data-renk] .adimlar [aria-current] i{box-shadow:0 0 0 3px var(--a-soft),0 10px 20px var(--golge)}
+html[data-renk] .ilerleme b{background:linear-gradient(90deg,var(--a),var(--w2),var(--c3))}
+html[data-renk] .section-head h2::after,html[data-renk] .app-header h1::after{background:var(--altin)}
+html[data-renk] .section-head h2::after{background:var(--a)}
+html[data-renk] .witness-tabs .wtab.active{color:var(--on)}
+html[data-renk] .wtab.active .avatar{background:#fff;color:#1d2733}
+html[data-renk] .wtab.kayitli:not(.active) .avatar{color:var(--on)}
+html[data-renk] .section[data-tanik="2"] .parcel-add-btn{background:var(--w2);color:var(--on)}
+html[data-renk] .tanik-serit{color:var(--k)}
+html[data-renk] .page-shell{background:#fffefb}
+
+/* Animasyonlar */
+.section:not([hidden]) .toggle-card{animation:in .4s backwards}
+.section:not([hidden]) .toggle-card.selected{animation:zip .4s}
+.toggle-card:nth-child(2){animation-delay:.04s}.toggle-card:nth-child(3){animation-delay:.08s}.toggle-card:nth-child(4){animation-delay:.12s}.toggle-card:nth-child(5){animation-delay:.16s}.toggle-card:nth-child(n+6){animation-delay:.2s}
+.section:not([hidden]) .field-row{animation:in .45s .08s backwards}
+.adimlar button{animation:in .45s backwards}
+.adimlar button:nth-child(2){animation-delay:.06s}.adimlar button:nth-child(3){animation-delay:.12s}.adimlar button:nth-child(4){animation-delay:.18s}.adimlar button:nth-child(5){animation-delay:.24s}
+.adimlar button:hover i{animation:salla .5s}
+.wtab.kayitli .avatar{animation:don .6s}
+.wtab.active .avatar{animation:nabiz 2.4s ease-out infinite}
+@keyframes don{from{rotate:-180deg;scale:.4}}
+@keyframes salla{30%{rotate:-12deg}70%{rotate:10deg}}
+@keyframes nabiz{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+button,.toggle-card{position:relative}
+.dalga{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:currentColor;opacity:.25;pointer-events:none;animation:dalga .55s ease-out forwards}
+@keyframes dalga{to{scale:14;opacity:0}}
+.wtab.active::after{position:absolute}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.dalga{display:none}}
+
+/* İnce üst satır: sayfayla birlikte yukarı kayar */
+html[data-renk] .app{padding-top:14px}
+html[data-renk] .app-header{position:relative;padding:10px 18px;margin-bottom:14px;border-radius:14px;gap:12px}
+html[data-renk] .app-header .titles{gap:0}
+html[data-renk] .app-header .eyebrow{font-size:10px;margin:0;line-height:1.3}
+html[data-renk] .app-header h1{font-size:1.25rem;margin:0;line-height:1.3}
+html[data-renk] .app-header h1::after,html[data-renk] .app-header .titles .sub,html[data-renk] .app-header::after{display:none}
+html[data-renk] .header-right{gap:10px}
+html[data-renk] .renkler button{width:20px;height:20px}
+html[data-renk] .app-header :is(.home-btn,.rg-btn){padding-top:6px;padding-bottom:6px}
+@media (max-width:760px){html[data-renk] .app-header{flex-direction:column;align-items:flex-start;gap:8px}html[data-renk] .header-right{flex-wrap:wrap}}
+
+/* ---- Ferah üst bar ---- */
+html[data-renk] .app-header{padding:18px 24px;margin-bottom:20px;border-radius:18px;gap:18px}
+html[data-renk] .app-header .titles{gap:4px}
+html[data-renk] .app-header .eyebrow{font-size:11px}
+html[data-renk] .app-header h1{font-size:1.55rem}
+html[data-renk] .header-right{gap:12px;align-items:center}
+html[data-renk] .renkler button{width:24px;height:24px}
+html[data-renk] .app-header .home-btn{min-height:40px;padding:0 18px 0 15px;font-size:12px}
+html[data-renk] .app-header .reset-group{min-height:40px}
+html[data-renk] .app-header .rg-btn{padding:0 18px;font-size:12px}
+
+/* ---- Kompakt tanık kartları ---- */
+html[data-renk] .witness-tabs .wtab{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;row-gap:0;align-content:center;align-items:center;justify-items:start;text-align:left;padding:10px 14px;border-radius:14px;min-width:0;transform:none}
+html[data-renk] .witness-tabs .wtab:hover{transform:translateY(-1px)}
+html[data-renk] .witness-tabs .wtab .avatar{grid-column:1;grid-row:1/4;width:40px;height:40px;font-size:.95rem;transform:none}
+html[data-renk] .witness-tabs .wtab :is(b,span,.durum){grid-column:2;max-width:100%;line-height:1.35}
+html[data-renk] .witness-tabs .wtab b{font-size:.9rem}
+html[data-renk] .witness-tabs .wtab span{font-size:.78rem}
+html[data-renk] .witness-tabs .wtab .durum{font-size:.72rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-renk] .witness-tabs .wtab.active{box-shadow:0 6px 16px var(--golge)}
+html[data-renk] .wtab.active::after{bottom:-9px;margin-left:-8px;border-width:8px 8px 0}
+html[data-renk] .tanik-alani{margin-top:14px}
+
+@media (max-width:760px){html[data-renk] .app-header{padding:16px;gap:12px}html[data-renk] .header-right{justify-content:flex-start;gap:10px}}
+@media (max-width:480px){
+  html[data-renk] .witness-tabs{gap:8px}
+  html[data-renk] .witness-tabs .wtab{grid-template-columns:30px minmax(0,1fr);column-gap:8px;padding:8px}
+  html[data-renk] .witness-tabs .wtab .avatar{width:30px;height:30px;font-size:.8rem}
+}
+
+html[data-renk] .app-header .home-btn svg{color:#fff}
+@media (max-width:480px){html[data-renk] .witness-tabs .wtab .durum{white-space:normal}}
+
+/* ---- Üst bar düğmeleri: tek yükseklik, tek biçim ---- */
+html[data-renk] .header-right{gap:10px}
+html[data-renk] .renkler{margin-right:6px}
+html[data-renk] .app-header :is(.home-btn,.reset-group,.ses-btn,.tog){box-sizing:border-box;height:40px;min-height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);transform:none}
+html[data-renk] .app-header :is(.home-btn,.ses-btn,.tog):hover{transform:none;background:rgba(255,255,255,.22)}
+html[data-renk] .app-header .reset-group:hover{transform:none;background:rgba(255,255,255,.12)}
+html[data-renk] .app-header .rg-btn{height:100%}
+html[data-renk] .app-header .rg-btn.soft:hover{background:rgba(255,255,255,.16);color:#fff}
+html[data-renk] .app-header .rg-btn.hard:hover{background:#b3362d;color:#fff}
+html[data-renk] .app-header .ses-btn{width:40px;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer;flex:none}
+html[data-renk] .app-header .ses-btn svg{width:19px;height:19px}
+html[data-renk] .app-header .ses-btn[aria-pressed="false"]{color:rgba(255,255,255,.55)}
+html[data-renk] .app-header .tog{width:60px;padding:0 7px}

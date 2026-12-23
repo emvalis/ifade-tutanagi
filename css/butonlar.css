@@ -1,0 +1,35 @@
+/* ── Üst bar düğmeleri: İlmühaber Studio tasarımı ── */
+html{--b-bg:rgba(255,255,255,.82);--b-hover:#fff;--b-kenar:rgba(255,255,255,.8);--b-yazi:#0F1B33;--b-vurgu:#2342C4;--b-sil:#B3261E;
+  --b-rim:inset 0 1px 0 rgba(255,255,255,.95),0 8px 18px -10px rgba(0,0,0,.45)}
+html[data-theme="dark"]{--b-bg:rgba(255,255,255,.09);--b-hover:rgba(255,255,255,.17);--b-kenar:rgba(255,255,255,.16);--b-yazi:#EBF0FF;--b-vurgu:#B4C6FF;--b-sil:#FFB4AE;
+  --b-rim:inset 0 1px 0 rgba(255,255,255,.15),0 8px 18px -10px rgba(0,0,0,.7)}
+
+html[data-renk] .app-header .header-right .reset-group,
+html[data-renk] .app-header .header-right .reset-group:hover{display:flex;gap:10px;height:auto;min-height:0;background:none;border:0;border-radius:0;overflow:visible;transform:none}
+
+html[data-renk] .app-header .header-right :is(.home-btn,.rg-btn,.ses-btn){box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;min-height:42px;padding:0 16px;border-radius:14px;border:1px solid var(--b-kenar);background:var(--b-bg);box-shadow:var(--b-rim);color:var(--b-yazi);font:600 .84rem 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:0;cursor:pointer;transition:transform .25s cubic-bezier(.22,.8,.24,1),background .25s,color .25s}
+html[data-renk] .app-header .header-right :is(.home-btn,.rg-btn,.ses-btn):hover{background:var(--b-hover);color:var(--b-vurgu);transform:translateY(-1px)}
+html[data-renk] .app-header .header-right :is(.home-btn,.rg-btn,.ses-btn):active{transform:scale(.95)}
+html[data-renk] .app-header .header-right :is(.home-btn,.rg-btn) svg{width:16px;height:16px;color:inherit}
+html[data-renk] .app-header .header-right .rg-btn.hard,
+html[data-renk] .app-header .header-right .rg-btn.hard:hover{color:var(--b-sil)}
+html[data-renk] .app-header .header-right .rg-btn.hard:hover{background:#b3362d;color:#fff}
+
+/* ses */
+html[data-renk] .app-header .header-right .ses-btn{width:42px;padding:0;flex:none}
+html[data-renk] .app-header .header-right .ses-btn svg{width:19px;height:19px}
+html[data-renk] .app-header .header-right .ses-btn[aria-pressed="false"]{color:var(--b-yazi);opacity:.65}
+.ses-btn .wv{transition:opacity .25s,transform .25s;transform-origin:11px 12px}
+.ses-btn .x{stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset .3s}
+.ses-btn[aria-pressed="false"] .wv{opacity:0;transform:scale(.5)}
+.ses-btn[aria-pressed="false"] .x{stroke-dashoffset:0}
+
+/* tema anahtarı */
+html[data-renk] .app-header .header-right .tog,
+html[data-renk] .app-header .header-right .tog:hover{box-sizing:border-box;width:64px;height:36px;min-height:36px;padding:4px;border-radius:99px;border:1px solid var(--b-kenar);background:linear-gradient(120deg,rgba(255,206,120,.75),rgba(255,236,190,.6));box-shadow:var(--b-rim);transform:none}
+html[data-renk][data-theme="dark"] .app-header .header-right .tog{background:linear-gradient(120deg,rgba(80,100,220,.55),rgba(30,40,90,.5))}
+html[data-renk] .app-header .tog .knob{width:26px;height:26px;flex:none;background:linear-gradient(145deg,#FFE29A,#F2A93B);color:#6B3F00;box-shadow:0 3px 10px rgba(242,169,59,.5),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+html[data-renk] .app-header .tog .knob svg{width:15px;height:15px}
+html[data-renk][data-theme="dark"] .app-header .tog .knob{transform:translateX(28px);background:linear-gradient(145deg,#CFD9FF,#7F94F0);color:#16205A;box-shadow:0 3px 10px rgba(110,130,240,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+
+@media (max-width:480px){html[data-renk] .app-header .header-right :is(.home-btn,.rg-btn){padding:0 12px}}
